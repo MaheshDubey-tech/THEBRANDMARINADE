@@ -320,12 +320,16 @@ function analyticsSummary(req, res) {
   return sendJson(res, 200, totals);
 }
 
-function buildSite() {
-  build();
+function setInlineStyleHash() {
   const html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
   const inlineStyle = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
   if (!inlineStyle) throw new Error('Generated homepage is missing its inline stylesheet.');
   inlineStyleHash = createHash('sha256').update(inlineStyle).digest('base64');
+}
+
+function buildSite() {
+  build();
+  setInlineStyleHash();
 }
 
 if (!process.env.VERCEL) {
@@ -338,6 +342,7 @@ if (PUBLIC_ORIGIN) {
 }
 if (!Number.isInteger(TRUST_PROXY_HOPS) || TRUST_PROXY_HOPS < 0 || TRUST_PROXY_HOPS > 5) throw new Error('TRUST_PROXY_HOPS must be an integer from 0 to 5.');
 if (!process.env.VERCEL) buildSite();
+else setInlineStyleHash();
 
 export const app = express();
 app.disable('x-powered-by');
