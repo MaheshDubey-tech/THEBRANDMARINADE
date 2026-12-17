@@ -1,18 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { getCountries, parsePhoneNumberFromString } from 'libphonenumber-js';
 import { build } from './build.mjs';
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
-const DATA_DIR = path.resolve(ROOT, process.env.DATA_DIR || '.private-data');
+const DATA_DIR = path.resolve(ROOT, process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/brand-marinade-private-data' : '.private-data'));
 const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.jsonl');
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || '';
 const PORT = Number(process.env.PORT || 4321);
-const TRUST_PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS || 0);
+const TRUST_PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS ?? (process.env.VERCEL ? '1' : '0'));
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 12_288;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
@@ -327,16 +328,18 @@ function buildSite() {
   inlineStyleHash = createHash('sha256').update(inlineStyle).digest('base64');
 }
 
-ensurePrivateDirectory();
-removeExpiredEnquiries();
+if (!process.env.VERCEL) {
+  ensurePrivateDirectory();
+  removeExpiredEnquiries();
+}
 if (PUBLIC_ORIGIN) {
   const parsedOrigin = new URL(PUBLIC_ORIGIN);
   if (!['http:', 'https:'].includes(parsedOrigin.protocol) || parsedOrigin.origin !== PUBLIC_ORIGIN) throw new Error('PUBLIC_ORIGIN must be a bare HTTP(S) origin.');
 }
 if (!Number.isInteger(TRUST_PROXY_HOPS) || TRUST_PROXY_HOPS < 0 || TRUST_PROXY_HOPS > 5) throw new Error('TRUST_PROXY_HOPS must be an integer from 0 to 5.');
-buildSite();
+if (!process.env.VERCEL) buildSite();
 
-const app = express();
+export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', TRUST_PROXY_HOPS);
 app.use((req, res, next) => {
@@ -360,6 +363,10 @@ app.use((error, req, res, next) => {
   return sendText(res, status === 404 ? 404 : 400, status === 404 ? 'Not found' : 'Invalid request');
 });
 
-const server = app.listen(PORT, HOST, () => console.log(`Express studio server running at http://${HOST}:${PORT}/`));
-server.headersTimeout = 10_000;
-server.requestTimeout = 15_000;
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const server = app.listen(PORT, HOST, () => console.log(`Express studio server running at http://${HOST}:${PORT}/`));
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 15_000;
+}
+
+export default app;

@@ -13,6 +13,10 @@ npm run dev
 
 The build writes the static frontend to `dist/`. Run `npm run dev` and open `http://127.0.0.1:4321/` to browse the site and its local backend. `npm start` runs the same server.
 
+## Vercel deployment
+
+The repository includes `vercel.json` and a root Express entrypoint. Vercel builds the generated pages and serves the site plus API routes from the Express function; `dist/` is included in that function bundle. Keep the Vercel project Root Directory set to the repository root. Pushes to the connected production branch trigger a new deployment. Add the Resend and WhatsApp secrets from `.env.example` in Vercel Project Settings → Environment Variables to enable those delivery providers. Vercel's writable `/tmp` directory is temporary, so it is not durable enquiry storage; configure a persistent database before relying on server-side enquiry retention in production.
+
 ## Enquiries and privacy controls
 
 - The enquiry form collects name, phone, email, business name, selected service, business details and a message; a website is optional. Visitors choose a country/region calling code. The server parses and validates the number using libphonenumber-js and stores it in E.164 format. It does not collect or store an ID. Consent is required to use the details to respond.
