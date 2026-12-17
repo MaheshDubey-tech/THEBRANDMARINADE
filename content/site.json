@@ -1,0 +1,26 @@
+{
+  "studioName": "The Brand Marinade",
+  "email": "hello@thebrandmarinade.com",
+  "location": "Mumbai, India. Visits by appointment.",
+  "copyright": "The Brand Marinade. All rights reserved.",
+  "logoPath": "/images/brand-marinade-logo.png",
+  "logoAlt": "The Brand Marinade",
+  "nav": [
+    { "label": "Home", "href": "/", "key": "home" },
+    { "label": "Projects", "href": "/projects", "key": "projects" },
+    { "label": "Services", "href": "/#services", "key": "services" },
+    { "label": "About", "href": "/#about", "key": "about" },
+    { "label": "Contact", "href": "/#contact", "key": "contact" }
+  ],
+  "deckFile": "",
+  "images": {
+    "hero": "",
+    "heroAlt": "Brand identity stationery, cloth portfolios and brass tools arranged on a dark stone worktable.",
+    "studioTeam": "",
+    "studioTeamAlt": "Two studio designers leaning over a wooden worktable reviewing paper and material swatches.",
+    "studioRoom": "",
+    "studioRoomAlt": "Quiet studio room with dark timber shelving, cloth-bound archival volumes and oak worktable.",
+    "studioDeck": "",
+    "studioDeckAlt": "Twelve printed presentation cards fanned cleanly across a dark slate surface."
+  }
+}

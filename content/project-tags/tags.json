@@ -1,0 +1,26 @@
+[
+  {
+    "id": "brand-strategy",
+    "name": "Brand strategy",
+    "slug": "brand-strategy",
+    "description": "Positioning, audience work and the argument for why the brand exists, written so every later decision has something to be measured against."
+  },
+  {
+    "id": "naming-and-verbal-identity",
+    "name": "Naming and verbal identity",
+    "slug": "naming-and-verbal-identity",
+    "description": "Names, taglines and a tone of voice that sound like the company rather than the category it sits in."
+  },
+  {
+    "id": "visual-identity",
+    "name": "Visual identity",
+    "slug": "visual-identity",
+    "description": "Logo, type, colour and art direction, built into a system that still looks like itself on the twentieth application."
+  },
+  {
+    "id": "guidelines-and-rollout",
+    "name": "Guidelines and rollout",
+    "slug": "guidelines-and-rollout",
+    "description": "The rules, templates and files your team needs to keep the brand consistent once we are no longer in the room."
+  }
+]

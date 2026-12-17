@@ -1,0 +1,50 @@
+:root {
+  /* Brand Marinade Palette */
+  --color-white: #FFFFFF;
+  --color-burgundy: #6C1D2A;
+  --color-burgundy-deep: #4A121C;
+  --color-obsidian: #121212;
+  --color-charcoal: #4D4D4D;
+  --color-gold: #C4964B;
+  --color-gold-hover: #D4A75C;
+
+  /* Surface & Text Semantic Tokens */
+  --text-on-light: #121212;
+  --text-muted-on-light: #4D4D4D;
+  --text-on-dark: #FFFFFF;
+  --text-muted-on-dark: rgba(255, 255, 255, 0.80);
+
+  /* Placeholder Grounds (Empty Image Slots) */
+  --placeholder-light-bg: #F3F1ED;
+  --placeholder-light-border: rgba(18, 18, 18, 0.14);
+  --placeholder-light-icon: rgba(18, 18, 18, 0.36);
+
+  --placeholder-dark-bg: #1D1D1F;
+  --placeholder-dark-border: rgba(196, 150, 75, 0.28);
+  --placeholder-dark-icon: rgba(196, 150, 75, 0.55);
+
+  --placeholder-burgundy-bg: #581621;
+  --placeholder-burgundy-border: rgba(196, 150, 75, 0.35);
+  --placeholder-burgundy-icon: rgba(196, 150, 75, 0.65);
+
+  /* Hairlines & Borders */
+  --border-light: rgba(18, 18, 18, 0.14);
+  --border-dark: rgba(255, 255, 255, 0.20);
+  --border-gold: #C4964B;
+  --border-gold-soft: rgba(196, 150, 75, 0.45);
+
+  /* Typography */
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout & Spacing */
+  --container-max: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --nav-height: 76px;
+  --section-space: clamp(4.5rem, 8.5vw, 8rem);
+  --section-space-compact: clamp(3rem, 6vw, 5rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+}
