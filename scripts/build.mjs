@@ -20,6 +20,33 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
+function safeUrl(value, { allowMailto = false } = {}) {
+  const url = String(value || '').trim();
+  if (!url || /[\u0000-\u001f\u007f\\]/.test(url)) return '';
+  if (url.startsWith('/') && !url.startsWith('//')) return url;
+  if (url.startsWith('#')) return url;
+  if (/^https:\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:') return url;
+    } catch { return ''; }
+  }
+  if (allowMailto && /^mailto:[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(url)) return url;
+  return '';
+}
+
+function safeEmail(value) {
+  const email = String(value || '').trim();
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email)
+    ? email
+    : '';
+}
+
+function safeExternalUrl(value) {
+  const url = safeUrl(value);
+  return /^https:\/\//i.test(url) ? url : '';
+}
+
 function slugify(str) {
   return String(str)
     .toLowerCase()
@@ -96,7 +123,10 @@ function stripQuotes(s) {
 
 function renderInlineMarkdown(text) {
   let out = escapeHtml(text);
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+  out = out.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]+|#[^\s)]*)\)/g, (_, label, href) => {
+    const destination = safeUrl(href);
+    return destination ? `<a href="${escapeHtml(destination)}">${label}</a>` : label;
+  });
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   return out;
@@ -135,6 +165,7 @@ function markdownToHtml(md) {
 
 function loadSiteData() {
   const site = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, 'site.json'), 'utf8'));
+  site.email = safeEmail(site.email);
   const tagsList = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, 'project-tags', 'tags.json'), 'utf8'));
   const tagMap = new Map(tagsList.map((t) => [t.id, t]));
 
@@ -144,7 +175,7 @@ function loadSiteData() {
   const projects = projectFiles.map((file) => {
     const raw = fs.readFileSync(path.join(projectsDir, file), 'utf8');
     const { data, body } = parseFrontmatter(raw);
-    const slug = data.slug || slugify(data.name || file.replace(/\.md$/, ''));
+    const slug = slugify(data.slug || data.name || file.replace(/\.md$/, ''));
 
     const resolvedTags = (data.serviceTags || []).map((tagId) => {
       const tag = tagMap.get(tagId);
@@ -181,10 +212,11 @@ function loadSiteData() {
 
 function renderMedia({ src, alt, aspect = '3x2', tone = 'light', fetchPriority = '' }) {
   const aspectClass = `media-box media-box--${aspect}`;
-  if (src && src.trim() !== '') {
+  const safeSrc = safeUrl(src);
+  if (safeSrc) {
     const [width, height] = ({ '16x10': [1600, 1000], '3x2': [1200, 800], '3x4': [900, 1200], '1x1': [1000, 1000] })[aspect] || [1200, 800];
     const priorityAttr = fetchPriority ? ` fetchpriority="${fetchPriority}"` : ' loading="lazy"';
-    return `<div class="${aspectClass}"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async"${priorityAttr} /></div>`;
+    return `<div class="${aspectClass}"><img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async"${priorityAttr} /></div>`;
   }
   const modClass = tone === 'dark'
     ? 'media-placeholder media-placeholder--dark'
@@ -204,22 +236,23 @@ function renderTagList(tags, variant = 'dark') {
 }
 
 function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
+  const logoPath = safeUrl(site.logoPath) || '/';
   const navLinks = site.nav.map((item) => {
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
     const activeClass = isCurrent ? ' is-active' : '';
-    return `<li><a class="site-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(item.href)}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+    return `<li><a class="site-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(safeUrl(item.href) || '/')}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n');
 
   const mobileNavLinks = site.nav.map((item) => {
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
     const activeClass = isCurrent ? ' is-active' : '';
-    return `<li><a class="mobile-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(item.href)}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+    return `<li><a class="mobile-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(safeUrl(item.href) || '/')}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n');
 
   const footerLinks = site.nav.map((item) =>
-    `<li><a class="site-footer__link" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`
+    `<li><a class="site-footer__link" href="${escapeHtml(safeUrl(item.href) || '/')}">${escapeHtml(item.label)}</a></li>`
   ).join('\n');
 
   return `<!DOCTYPE html>
@@ -227,6 +260,8 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -242,7 +277,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
   <header class="site-nav">
     <div class="container site-nav__inner">
       <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
-        <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
+        <img src="${escapeHtml(logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
       </a>
       <nav aria-label="Primary navigation">
         <ul class="site-nav__links">
@@ -278,7 +313,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
     <div class="container">
       <div class="site-footer__top">
         <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
-          <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
+          <img src="${escapeHtml(logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
         </a>
         <nav aria-label="Footer navigation">
           <ul class="site-footer__nav">
@@ -306,11 +341,13 @@ function buildHomePage(site, tagsList, projects) {
   const featured = projects.filter((p) => p.featuredOnHome).slice(0, 4);
   const selectedProjects = featured.length === 4 ? featured : projects.slice(0, 4);
 
-  const hasHeroPhoto = Boolean(site.images.hero && site.images.hero.trim() !== '');
+  const heroPhoto = safeUrl(site.images.hero);
+  const heroMonogram = safeUrl(site.heroMonogram);
+  const hasHeroPhoto = Boolean(heroPhoto);
   const heroSectionHtml = hasHeroPhoto
     ? `
       <section class="hero__surface scheme-burgundy" data-hero-surface aria-labelledby="hero-heading">
-        <div class="hero__backdrop"><img src="${escapeHtml(site.images.hero)}" alt="${escapeHtml(site.images.heroAlt)}" width="2000" height="1200" fetchpriority="high" /></div>
+        <div class="hero__backdrop"><img src="${escapeHtml(heroPhoto)}" alt="${escapeHtml(site.images.heroAlt)}" width="2000" height="1200" fetchpriority="high" /></div>
         <div class="hero__overlay" aria-hidden="true"></div>
         <div class="container hero__content">
           <div class="hero__text">
@@ -335,7 +372,7 @@ function buildHomePage(site, tagsList, projects) {
               </div>
             </div>
             <div class="hero__brand-mark">
-              <img class="hero__monogram" src="${escapeHtml(site.heroMonogram)}" alt="${escapeHtml(site.heroMonogramAlt)}" width="646" height="647" fetchpriority="high" />
+              ${heroMonogram ? `<img class="hero__monogram" src="${escapeHtml(heroMonogram)}" alt="${escapeHtml(site.heroMonogramAlt)}" width="646" height="647" fetchpriority="high" />` : ''}
             </div>
           </div>
         </div>
@@ -539,7 +576,7 @@ function buildHomePage(site, tagsList, projects) {
 
 function renderArchiveCards(projects) {
   return projects.map((project) => `
-    <a class="archive-card" href="/project/${escapeHtml(project.slug)}/">
+    <a class="archive-card" data-service-ids="${escapeHtml(project.serviceTags.map((tag) => tag.id).join(' '))}" href="/project/${escapeHtml(project.slug)}/">
       ${renderMedia({
         src: project.featuredImage,
         alt: project.featuredImageAlt,
@@ -555,11 +592,34 @@ function renderArchiveCards(projects) {
   `).join('\n');
 }
 
-function buildProjectsPage(site, projects) {
+function renderProjectFilters(tagsList, projects, archiveId) {
+  const usedServices = new Set(projects.flatMap((project) => project.serviceTags.map((tag) => tag.id)));
+  const options = tagsList
+    .filter((tag) => usedServices.has(tag.id))
+    .map((tag) => `<option value="${escapeHtml(tag.id)}">${escapeHtml(tag.name)}</option>`)
+    .join('\n');
+
+  return `
+    <div class="project-filter" data-project-filter-panel hidden>
+      <label for="${archiveId}-filter">
+        <span>Filter by service</span>
+        <select id="${archiveId}-filter" data-work-filter aria-controls="${archiveId}">
+          <option value="all">All services</option>
+          ${options}
+        </select>
+      </label>
+      <p class="project-filter__count" data-filter-count="${archiveId}" role="status" aria-live="polite">${projects.length} ${projects.length === 1 ? 'project' : 'projects'}</p>
+    </div>
+    <p class="project-filter__empty" data-filter-empty="${archiveId}" role="status" hidden>No projects match that service. Choose another filter.</p>
+  `;
+}
+
+function buildProjectsPage(site, projects, tagsList) {
   const tenProjects = projects.slice(0, 10);
 
-  const deckAction = site.deckFile
-    ? `<a class="btn btn--primary" href="${escapeHtml(site.deckFile)}" download>Download the deck (PPT)</a>`
+  const deckHref = safeUrl(site.deckFile);
+  const deckAction = deckHref
+    ? `<a class="btn btn--primary" href="${escapeHtml(deckHref)}" download>Download the deck (PPT)</a>`
     : `<button type="button" class="btn btn--primary" data-deck-pending-btn>Download the deck (PPT)</button>
        <p class="deck-note" data-deck-pending-note role="status" aria-live="polite">The studio deck PPT file has not been uploaded yet. Email <a href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a> to request a copy.</p>`;
 
@@ -575,7 +635,8 @@ function buildProjectsPage(site, projects) {
     <!-- 2. Ten Projects + 3. End of List (Pure White) -->
     <section class="section scheme-white" aria-label="Featured project archive">
       <div class="container">
-        <div class="archive-grid">
+        ${renderProjectFilters(tagsList, tenProjects, 'featured-archive')}
+        <div class="archive-grid" id="featured-archive">
           ${renderArchiveCards(tenProjects)}
         </div>
 
@@ -621,7 +682,7 @@ function buildProjectsPage(site, projects) {
   });
 }
 
-function buildAllProjectsPage(site, projects) {
+function buildAllProjectsPage(site, projects, tagsList) {
   const bodyHtml = `
     <!-- 1. Page Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="all-projects-heading">
@@ -634,7 +695,8 @@ function buildAllProjectsPage(site, projects) {
     <!-- 2. Every Project (Pure White) -->
     <section class="section scheme-white" aria-label="Complete project archive">
       <div class="container">
-        <div class="archive-grid">
+        ${renderProjectFilters(tagsList, projects, 'complete-archive')}
+        <div class="archive-grid" id="complete-archive">
           ${renderArchiveCards(projects)}
         </div>
       </div>
@@ -651,11 +713,12 @@ function buildAllProjectsPage(site, projects) {
 }
 
 function buildProjectDetailPage(site, project, prevProject, nextProject) {
-  const externalRow = project.externalLink
+  const externalHref = safeExternalUrl(project.externalLink);
+  const externalRow = externalHref
     ? `
       <div>
         <span class="project-hero-meta__label">External link</span>
-        <span class="project-hero-meta__val"><a href="${escapeHtml(project.externalLink)}" target="_blank" rel="noopener noreferrer">Visit project</a></span>
+        <span class="project-hero-meta__val"><a href="${escapeHtml(externalHref)}" target="_blank" rel="noopener noreferrer">Visit project</a></span>
       </div>
     `
     : '';
@@ -781,10 +844,10 @@ export function build() {
   writePage('index.html', buildHomePage(site, tagsList, projects));
 
   // 2. Projects (/projects)
-  writePage(path.join('projects', 'index.html'), buildProjectsPage(site, projects));
+  writePage(path.join('projects', 'index.html'), buildProjectsPage(site, projects, tagsList));
 
   // 3. All Projects (/projects/all-projects)
-  writePage(path.join('projects', 'all-projects', 'index.html'), buildAllProjectsPage(site, projects));
+  writePage(path.join('projects', 'all-projects', 'index.html'), buildAllProjectsPage(site, projects, tagsList));
 
   // 4. Individual CMS Project Pages (/project/{slug})
   projects.forEach((project, idx) => {

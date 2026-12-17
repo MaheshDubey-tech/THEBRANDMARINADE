@@ -1,24 +1,4 @@
 (() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const hero = document.querySelector('[data-hero-surface]');
-  if (hero && !reduceMotion) {
-    let frame = 0;
-    const updateHero = () => {
-      frame = 0;
-      const progress = window.innerWidth < 1024
-        ? 0
-        : Math.max(0, Math.min(1, window.scrollY / 360));
-      hero.style.setProperty('--hero-scroll', progress.toFixed(3));
-    };
-    const queueHeroUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateHero);
-    };
-    window.addEventListener('scroll', queueHeroUpdate, { passive: true });
-    window.addEventListener('resize', queueHeroUpdate, { passive: true });
-    updateHero();
-  }
-
   const navToggle = document.querySelector('[data-nav-toggle]');
   const mobileNav = document.querySelector('[data-mobile-nav]');
   if (navToggle && mobileNav) {
@@ -83,6 +63,35 @@
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     updateActiveSection();
   }
+
+  document.querySelectorAll('[data-work-filter]').forEach((filter) => {
+    const archiveId = filter.getAttribute('aria-controls');
+    const archive = document.getElementById(archiveId);
+    const panel = filter.closest('[data-project-filter-panel]');
+    const count = document.querySelector(`[data-filter-count="${archiveId}"]`);
+    const empty = document.querySelector(`[data-filter-empty="${archiveId}"]`);
+    const cards = archive ? Array.from(archive.querySelectorAll('[data-service-ids]')) : [];
+    if (!archive || !panel || !cards.length) return;
+
+    panel.hidden = false;
+    const updateFilter = () => {
+      const service = filter.value;
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const services = card.dataset.serviceIds.split(/\s+/).filter(Boolean);
+        const visible = service === 'all' || services.includes(service);
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      if (count) count.textContent = service === 'all'
+        ? `Showing all ${visibleCount} ${visibleCount === 1 ? 'project' : 'projects'}`
+        : `Showing ${visibleCount} of ${cards.length} ${cards.length === 1 ? 'project' : 'projects'}`;
+      if (empty) empty.hidden = visibleCount !== 0;
+    };
+
+    filter.addEventListener('change', updateFilter);
+    updateFilter();
+  });
 
   const form = document.querySelector('[data-enquiry-form]');
   if (form) {
@@ -150,6 +159,18 @@
         return;
       }
 
+      let endpointUrl;
+      try {
+        endpointUrl = new URL(endpoint, window.location.href);
+      } catch {
+        setStatus('The enquiry form is not connected. Email the studio instead.', 'error');
+        return;
+      }
+      if (!['http:', 'https:'].includes(endpointUrl.protocol) || endpointUrl.origin !== window.location.origin) {
+        setStatus('The enquiry form is not connected securely. Email the studio instead.', 'error');
+        return;
+      }
+
       if (submitButton) {
         submitButton.disabled = true;
         submitButton.setAttribute('aria-busy', 'true');
@@ -159,7 +180,13 @@
       setStatus('Sending your enquiry.', 'loading');
 
       try {
-        const response = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+        const response = await fetch(endpointUrl, {
+          method: 'POST',
+          body: new FormData(form),
+          credentials: 'same-origin',
+          mode: 'same-origin',
+          redirect: 'error'
+        });
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
         setStatus('Thanks. We’ll reply within two working days.', 'success');
         form.reset();

@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>All Projects | The Brand Marinade</title>
   <meta name="description" content="Complete archive of brand strategy, naming, visual identity and rollout work by The Brand Marinade." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,9 +69,25 @@
     <!-- 2. Every Project (Pure White) -->
     <section class="section scheme-white" aria-label="Complete project archive">
       <div class="container">
-        <div class="archive-grid">
 
-    <a class="archive-card" href="/project/coffee-roaster-identity-and-packaging/">
+    <div class="project-filter" data-project-filter-panel hidden>
+      <label for="complete-archive-filter">
+        <span>Filter by service</span>
+        <select id="complete-archive-filter" data-work-filter aria-controls="complete-archive">
+          <option value="all">All services</option>
+          <option value="brand-strategy">Positioning</option>
+<option value="naming-and-verbal-identity">Naming and voice</option>
+<option value="visual-identity">Visual identity</option>
+<option value="guidelines-and-rollout">Brand guidelines</option>
+        </select>
+      </label>
+      <p class="project-filter__count" data-filter-count="complete-archive" role="status" aria-live="polite">11 projects</p>
+    </div>
+    <p class="project-filter__empty" data-filter-empty="complete-archive" role="status" hidden>No projects match that service. Choose another filter.</p>
+
+        <div class="archive-grid" id="complete-archive">
+
+    <a class="archive-card" data-service-ids="brand-strategy visual-identity" href="/project/coffee-roaster-identity-and-packaging/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Coffee roaster: identity and packaging</h2>
@@ -83,7 +101,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/investment-firm-naming-and-identity/">
+    <a class="archive-card" data-service-ids="naming-and-verbal-identity visual-identity" href="/project/investment-firm-naming-and-identity/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Investment firm: naming and identity</h2>
@@ -97,7 +115,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/ceramics-studio-visual-identity/">
+    <a class="archive-card" data-service-ids="visual-identity guidelines-and-rollout" href="/project/ceramics-studio-visual-identity/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Ceramics studio: visual identity</h2>
@@ -111,7 +129,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/wellness-clinic-brand-system-and-rollout/">
+    <a class="archive-card" data-service-ids="brand-strategy guidelines-and-rollout" href="/project/wellness-clinic-brand-system-and-rollout/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">One identity for Halcyon Clinical</h2>
@@ -125,7 +143,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/restaurant-group-identity-and-menus/">
+    <a class="archive-card" data-service-ids="naming-and-verbal-identity visual-identity" href="/project/restaurant-group-identity-and-menus/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Restaurant group: identity and menus</h2>
@@ -139,7 +157,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/fintech-platform-brand-refresh/">
+    <a class="archive-card" data-service-ids="brand-strategy guidelines-and-rollout" href="/project/fintech-platform-brand-refresh/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Fintech platform: brand refresh</h2>
@@ -153,7 +171,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/museum-exhibition-identity/">
+    <a class="archive-card" data-service-ids="visual-identity guidelines-and-rollout" href="/project/museum-exhibition-identity/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Museum: exhibition identity</h2>
@@ -167,7 +185,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/skincare-label-brand-and-packaging/">
+    <a class="archive-card" data-service-ids="naming-and-verbal-identity visual-identity" href="/project/skincare-label-brand-and-packaging/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Skincare label: brand and packaging</h2>
@@ -181,7 +199,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/law-firm-identity-and-tone/">
+    <a class="archive-card" data-service-ids="brand-strategy naming-and-verbal-identity" href="/project/law-firm-identity-and-tone/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Law firm: identity and tone</h2>
@@ -195,7 +213,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/bicycle-maker-brand-and-ecommerce/">
+    <a class="archive-card" data-service-ids="visual-identity guidelines-and-rollout" href="/project/bicycle-maker-brand-and-ecommerce/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Bicycle maker: brand and ecommerce</h2>
@@ -209,7 +227,7 @@
     </a>
 
 
-    <a class="archive-card" href="/project/small-hotel-identity-and-wayfinding/">
+    <a class="archive-card" data-service-ids="naming-and-verbal-identity guidelines-and-rollout" href="/project/small-hotel-identity-and-wayfinding/">
       <div class="media-box media-box--3x2"><div class="media-placeholder" aria-hidden="true"></div></div>
       <div class="archive-card__body">
         <h2 class="archive-card__title">Small hotel: identity and wayfinding</h2>
