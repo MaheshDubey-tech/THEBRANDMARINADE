@@ -1,0 +1,25 @@
+[
+ {
+  "date": "2026-12-17",
+  "scope": "site",
+  "mode": "redesign",
+  "depth": "full",
+  "theme": "Studio adapted to supplied brand palette and Montserrat",
+  "shape": "Portfolio Index",
+  "axes": "white/grotesk-sans/warm, adapted to burgundy, obsidian, charcoal and gold",
+  "hero": "Ledge",
+  "nav": "edge-aligned burgundy bar",
+  "footer": "wordmark and navigation colophon",
+  "imagery": "blank project and studio image slots for user assets",
+  "entry": "hero work link and enquiry form",
+  "fingerprint": "measured editorial identity studio",
+  "sections": [
+   "home",
+   "projects",
+   "all-projects",
+   "project-detail"
+  ],
+  "signature": "The Brand Marinade wordmark with precise print-grid framing",
+  "prompt": "Make the site feel authored and studio specific through clearer hierarchy, rhythm, responsive composition, interactions, and accessible navigation."
+ }
+]

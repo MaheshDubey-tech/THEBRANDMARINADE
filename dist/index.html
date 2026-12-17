@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Brand Marinade — Brand Strategy and Identity</title>
+  <title>The Brand Marinade | Brand Strategy and Identity</title>
   <meta name="description" content="A two-person brand identity studio for companies that have outgrown their look. Strategy, naming, visual identity, guidelines and rollout." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
   <header class="site-nav">
     <div class="container site-nav__inner">
       <a class="brand-logo" href="/" aria-label="The Brand Marinade home">
-        <img src="/images/brand-marinade-logo.png" alt="The Brand Marinade" width="144" height="64" />
+        <img src="/images/brand-marinade-logo.png" alt="The Brand Marinade" width="972" height="429" />
       </a>
       <nav aria-label="Primary navigation">
         <ul class="site-nav__links">
@@ -42,7 +42,7 @@
     </div>
   </header>
 
-  <div id="mobile-navigation" class="mobile-nav" data-mobile-nav>
+  <div id="mobile-navigation" class="mobile-nav" data-mobile-nav hidden>
     <nav aria-label="Mobile navigation">
       <ul class="mobile-nav__list">
         <li><a class="mobile-nav__link is-active" data-nav-key="home" href="/" aria-current="page">Home</a></li>
@@ -63,8 +63,7 @@
         <div class="container hero__content">
           <div class="hero__grid">
             <div class="hero__text">
-              <p class="eyebrow">Brand identity studio</p>
-              <h1 id="hero-heading">Brand strategy and identity for companies that have outgrown their look.</h1>
+              <h1 id="hero-heading">Brand identity for companies outgrowing their look.</h1>
               <p class="lead">Strategy, name, identity, and the guidelines that keep it consistent long after launch. One studio, start to finish.</p>
               <div class="btn-group">
                 <a class="btn btn--primary" href="/projects/">See the work</a>
@@ -81,7 +80,6 @@
     <section class="section scheme-white" id="work" aria-labelledby="work-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Selected work</p>
           <h2 id="work-heading">Work we would lead with.</h2>
           <p class="lead">Four identities, four different problems. The rest of the archive is one click away.</p>
         </div>
@@ -155,7 +153,6 @@
     <section class="section scheme-white" id="services" data-nav-section="services" aria-labelledby="services-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Services</p>
           <h2 id="services-heading">Four things, done properly.</h2>
           <p class="lead">Take the whole engagement, or come in for a single piece: a name, a refresh, a rollout.</p>
         </div>
@@ -195,7 +192,6 @@
       <div class="container">
         <div class="split-grid">
           <div>
-            <p class="eyebrow">The studio</p>
             <h2 id="studio-heading">A small studio, on purpose.</h2>
             <p class="lead">Every project runs with the same two people from the first workshop to the final file, which is why we take on three or four identities at a time rather than ten.</p>
           </div>
@@ -212,7 +208,6 @@
     <section class="section scheme-white" id="process" aria-labelledby="process-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Process</p>
           <h2 id="process-heading">How a brand gets built here.</h2>
           <p class="lead">Three stages, each ending with something you can hold: a written position, a designed identity, and a system that runs without us.</p>
         </div>
@@ -221,7 +216,6 @@
     <article class="process-step">
       <div class="process-step__head">
         <span class="process-step__num">01</span>
-        <span class="material-symbols-sharp process-step__icon" aria-hidden="true">forum</span>
       </div>
       <h3>Interrogate</h3>
       <p>Interviews, market work and a workshop that end in a written position your team can argue with.</p>
@@ -231,7 +225,6 @@
     <article class="process-step">
       <div class="process-step__head">
         <span class="process-step__num">02</span>
-        <span class="material-symbols-sharp process-step__icon" aria-hidden="true">grid_view</span>
       </div>
       <h3>Design</h3>
       <p>Identity routes developed against that position, then narrowed to one and built out across the applications you actually use.</p>
@@ -241,7 +234,6 @@
     <article class="process-step">
       <div class="process-step__head">
         <span class="process-step__num">03</span>
-        <span class="material-symbols-sharp process-step__icon" aria-hidden="true">inventory_2</span>
       </div>
       <h3>Hand over</h3>
       <p>Guidelines, templates and source files, plus a working session with your team so the system survives its first month without us.</p>
@@ -256,7 +248,6 @@
       <div class="container">
         <div class="contact-grid">
           <div>
-            <p class="eyebrow">Contact</p>
             <h2 id="contact-heading">Start with the problem.</h2>
             <p class="lead">A short note on the company and what is no longer working is enough to begin. We reply within two working days.</p>
 
@@ -264,7 +255,7 @@
               <div class="contact-meta__item">
                 <span class="material-symbols-sharp contact-meta__icon" aria-hidden="true">location_on</span>
                 <div>
-                  <span class="contact-meta__label">Studio</span>
+                <span class="contact-meta__label">Studio</span>
                   <p class="contact-meta__value">Mumbai, India. Visits by appointment.</p>
                 </div>
               </div>
@@ -277,28 +268,26 @@
               </div>
             </div>
 
-            <form class="enquiry-form" data-enquiry-form novalidate>
+            <form class="enquiry-form" data-enquiry-form data-endpoint="" data-contact-email="hello@thebrandmarinade.com" novalidate>
               <div class="field">
-                <label for="contact-name">Name</label>
-                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="contact-name-error" required />
+                <label for="contact-name">Name <span class="required-note">Required</span></label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="contact-name-error" aria-required="true" required />
                 <span class="field__error" id="contact-name-error" data-error-for="contact-name" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-email">Email</label>
-                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" required />
+                <label for="contact-email">Email <span class="required-note">Required</span></label>
+                <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" aria-required="true" required />
                 <span class="field__error" id="contact-email-error" data-error-for="contact-email" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-message">Message</label>
-                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" required></textarea>
+                <label for="contact-message">Message <span class="required-note">Required</span></label>
+                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" aria-required="true" required></textarea>
                 <span class="field__error" id="contact-message-error" data-error-for="contact-message" aria-live="polite"></span>
               </div>
               <div>
                 <button type="submit" class="btn btn--primary">Send enquiry</button>
               </div>
-              <div class="form-status" data-form-status role="status" aria-live="polite">
-                Thank you. We will come back to you within two working days.
-              </div>
+              <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
             </form>
           </div>
 
@@ -315,7 +304,7 @@
     <div class="container">
       <div class="site-footer__top">
         <a class="brand-logo" href="/" aria-label="The Brand Marinade home">
-          <img src="/images/brand-marinade-logo.png" alt="The Brand Marinade" width="160" height="71" />
+          <img src="/images/brand-marinade-logo.png" alt="The Brand Marinade" width="972" height="429" />
         </a>
         <nav aria-label="Footer navigation">
           <ul class="site-footer__nav">

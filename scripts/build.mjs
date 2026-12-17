@@ -182,8 +182,9 @@ function loadSiteData() {
 function renderMedia({ src, alt, aspect = '3x2', tone = 'light', fetchPriority = '' }) {
   const aspectClass = `media-box media-box--${aspect}`;
   if (src && src.trim() !== '') {
+    const [width, height] = ({ '16x10': [1600, 1000], '3x2': [1200, 800], '3x4': [900, 1200], '1x1': [1000, 1000] })[aspect] || [1200, 800];
     const priorityAttr = fetchPriority ? ` fetchpriority="${fetchPriority}"` : ' loading="lazy"';
-    return `<div class="${aspectClass}"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${priorityAttr} /></div>`;
+    return `<div class="${aspectClass}"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async"${priorityAttr} /></div>`;
   }
   const modClass = tone === 'dark'
     ? 'media-placeholder media-placeholder--dark'
@@ -241,7 +242,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
   <header class="site-nav">
     <div class="container site-nav__inner">
       <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
-        <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="144" height="64" />
+        <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
       </a>
       <nav aria-label="Primary navigation">
         <ul class="site-nav__links">
@@ -261,7 +262,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
     </div>
   </header>
 
-  <div id="mobile-navigation" class="mobile-nav" data-mobile-nav>
+  <div id="mobile-navigation" class="mobile-nav" data-mobile-nav hidden>
     <nav aria-label="Mobile navigation">
       <ul class="mobile-nav__list">
         ${mobileNavLinks}
@@ -277,7 +278,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
     <div class="container">
       <div class="site-footer__top">
         <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
-          <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="160" height="71" />
+          <img src="${escapeHtml(site.logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
         </a>
         <nav aria-label="Footer navigation">
           <ul class="site-footer__nav">
@@ -309,12 +310,11 @@ function buildHomePage(site, tagsList, projects) {
   const heroSectionHtml = hasHeroPhoto
     ? `
       <section class="hero__surface scheme-burgundy" data-hero-surface aria-labelledby="hero-heading">
-        <div class="hero__backdrop"><img src="${escapeHtml(site.images.hero)}" alt="${escapeHtml(site.images.heroAlt)}" fetchpriority="high" /></div>
+        <div class="hero__backdrop"><img src="${escapeHtml(site.images.hero)}" alt="${escapeHtml(site.images.heroAlt)}" width="2000" height="1200" fetchpriority="high" /></div>
         <div class="hero__overlay" aria-hidden="true"></div>
         <div class="container hero__content">
           <div class="hero__text">
-            <p class="eyebrow">Brand identity studio</p>
-            <h1 id="hero-heading">Brand strategy and identity for companies that have outgrown their look.</h1>
+            <h1 id="hero-heading">Brand identity for companies outgrowing their look.</h1>
             <p class="lead">Strategy, name, identity, and the guidelines that keep it consistent long after launch. One studio, start to finish.</p>
             <div class="btn-group">
               <a class="btn btn--primary" href="/projects/">See the work</a>
@@ -328,8 +328,7 @@ function buildHomePage(site, tagsList, projects) {
         <div class="container hero__content">
           <div class="hero__grid">
             <div class="hero__text">
-              <p class="eyebrow">Brand identity studio</p>
-              <h1 id="hero-heading">Brand strategy and identity for companies that have outgrown their look.</h1>
+              <h1 id="hero-heading">Brand identity for companies outgrowing their look.</h1>
               <p class="lead">Strategy, name, identity, and the guidelines that keep it consistent long after launch. One studio, start to finish.</p>
               <div class="btn-group">
                 <a class="btn btn--primary" href="/projects/">See the work</a>
@@ -367,19 +366,16 @@ function buildHomePage(site, tagsList, projects) {
   const processSteps = [
     {
       num: '01',
-      icon: 'forum',
       title: 'Interrogate',
       desc: 'Interviews, market work and a workshop that end in a written position your team can argue with.'
     },
     {
       num: '02',
-      icon: 'grid_view',
       title: 'Design',
       desc: 'Identity routes developed against that position, then narrowed to one and built out across the applications you actually use.'
     },
     {
       num: '03',
-      icon: 'inventory_2',
       title: 'Hand over',
       desc: 'Guidelines, templates and source files, plus a working session with your team so the system survives its first month without us.'
     }
@@ -389,7 +385,6 @@ function buildHomePage(site, tagsList, projects) {
     <article class="process-step">
       <div class="process-step__head">
         <span class="process-step__num">${escapeHtml(step.num)}</span>
-        <span class="material-symbols-sharp process-step__icon" aria-hidden="true">${escapeHtml(step.icon)}</span>
       </div>
       <h3>${escapeHtml(step.title)}</h3>
       <p>${escapeHtml(step.desc)}</p>
@@ -406,7 +401,6 @@ function buildHomePage(site, tagsList, projects) {
     <section class="section scheme-white" id="work" aria-labelledby="work-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Selected work</p>
           <h2 id="work-heading">Work we would lead with.</h2>
           <p class="lead">Four identities, four different problems. The rest of the archive is one click away.</p>
         </div>
@@ -425,7 +419,6 @@ function buildHomePage(site, tagsList, projects) {
     <section class="section scheme-white" id="services" data-nav-section="services" aria-labelledby="services-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Services</p>
           <h2 id="services-heading">Four things, done properly.</h2>
           <p class="lead">Take the whole engagement, or come in for a single piece: a name, a refresh, a rollout.</p>
         </div>
@@ -442,7 +435,6 @@ function buildHomePage(site, tagsList, projects) {
       <div class="container">
         <div class="split-grid">
           <div>
-            <p class="eyebrow">The studio</p>
             <h2 id="studio-heading">A small studio, on purpose.</h2>
             <p class="lead">Every project runs with the same two people from the first workshop to the final file, which is why we take on three or four identities at a time rather than ten.</p>
           </div>
@@ -464,7 +456,6 @@ function buildHomePage(site, tagsList, projects) {
     <section class="section scheme-white" id="process" aria-labelledby="process-heading">
       <div class="container">
         <div class="section-header">
-          <p class="eyebrow">Process</p>
           <h2 id="process-heading">How a brand gets built here.</h2>
           <p class="lead">Three stages, each ending with something you can hold: a written position, a designed identity, and a system that runs without us.</p>
         </div>
@@ -479,7 +470,6 @@ function buildHomePage(site, tagsList, projects) {
       <div class="container">
         <div class="contact-grid">
           <div>
-            <p class="eyebrow">Contact</p>
             <h2 id="contact-heading">Start with the problem.</h2>
             <p class="lead">A short note on the company and what is no longer working is enough to begin. We reply within two working days.</p>
 
@@ -487,7 +477,7 @@ function buildHomePage(site, tagsList, projects) {
               <div class="contact-meta__item">
                 <span class="material-symbols-sharp contact-meta__icon" aria-hidden="true">location_on</span>
                 <div>
-                  <span class="contact-meta__label">Studio</span>
+                <span class="contact-meta__label">Studio</span>
                   <p class="contact-meta__value">${escapeHtml(site.location)}</p>
                 </div>
               </div>
@@ -500,28 +490,26 @@ function buildHomePage(site, tagsList, projects) {
               </div>
             </div>
 
-            <form class="enquiry-form" data-enquiry-form novalidate>
+            <form class="enquiry-form" data-enquiry-form data-endpoint="" data-contact-email="${escapeHtml(site.email)}" novalidate>
               <div class="field">
-                <label for="contact-name">Name</label>
-                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="contact-name-error" required />
+                <label for="contact-name">Name <span class="required-note">Required</span></label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="contact-name-error" aria-required="true" required />
                 <span class="field__error" id="contact-name-error" data-error-for="contact-name" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-email">Email</label>
-                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" required />
+                <label for="contact-email">Email <span class="required-note">Required</span></label>
+                <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" aria-required="true" required />
                 <span class="field__error" id="contact-email-error" data-error-for="contact-email" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-message">Message</label>
-                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" required></textarea>
+                <label for="contact-message">Message <span class="required-note">Required</span></label>
+                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" aria-required="true" required></textarea>
                 <span class="field__error" id="contact-message-error" data-error-for="contact-message" aria-live="polite"></span>
               </div>
               <div>
                 <button type="submit" class="btn btn--primary">Send enquiry</button>
               </div>
-              <div class="form-status" data-form-status role="status" aria-live="polite">
-                Thank you. We will come back to you within two working days.
-              </div>
+              <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
             </form>
           </div>
 
@@ -540,7 +528,7 @@ function buildHomePage(site, tagsList, projects) {
 
   return renderLayout({
     site,
-    title: `${site.studioName} — Brand Strategy and Identity`,
+    title: `${site.studioName} | Brand Strategy and Identity`,
     description: 'A two-person brand identity studio for companies that have outgrown their look. Strategy, naming, visual identity, guidelines and rollout.',
     activeNavKey: 'home',
     bodyHtml
@@ -576,8 +564,7 @@ function buildProjectsPage(site, projects) {
   const bodyHtml = `
     <!-- 1. Page Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="projects-heading">
-      <div class="container section-header--center">
-        <p class="eyebrow">Projects</p>
+      <div class="container page-heading">
         <h1 id="projects-heading">All of the work.</h1>
         <p class="lead">Ten projects, grouped by the service each one came under. The landing page shows four. The complete archive is one click further.</p>
       </div>
@@ -591,7 +578,6 @@ function buildProjectsPage(site, projects) {
         </div>
 
         <div class="keep-going">
-          <p class="eyebrow">Keep going</p>
           <h2>Ten is not all of it.</h2>
           <p class="lead">The complete archive holds every project we have kept. Or take the deck and read the studio at your own pace.</p>
           <div class="btn-group">
@@ -615,7 +601,6 @@ function buildProjectsPage(site, projects) {
             })}
           </div>
           <div>
-            <p class="eyebrow">Studio deck</p>
             <h2 id="deck-heading">The whole studio, in twelve slides.</h2>
             <p class="lead">Who we are, how we work and the work itself. Read it here, or take the PPT with you to share with your team or your client.</p>
             ${deckAction}
@@ -627,7 +612,7 @@ function buildProjectsPage(site, projects) {
 
   return renderLayout({
     site,
-    title: `Projects — ${site.studioName}`,
+    title: `Projects | ${site.studioName}`,
     description: 'Ten recent brand strategy, naming, visual identity and rollout projects from The Brand Marinade.',
     activeNavKey: 'projects',
     bodyHtml
@@ -638,8 +623,7 @@ function buildAllProjectsPage(site, projects) {
   const bodyHtml = `
     <!-- 1. Page Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="all-projects-heading">
-      <div class="container section-header--center">
-        <p class="eyebrow">All projects</p>
+      <div class="container page-heading">
         <h1 id="all-projects-heading">Everything we have made.</h1>
         <p class="lead">The complete archive in the order it was made. Open any project to read the brief behind it.</p>
       </div>
@@ -657,7 +641,7 @@ function buildAllProjectsPage(site, projects) {
 
   return renderLayout({
     site,
-    title: `All Projects — ${site.studioName}`,
+    title: `All Projects | ${site.studioName}`,
     description: 'Complete archive of brand strategy, naming, visual identity and rollout work by The Brand Marinade.',
     activeNavKey: 'projects',
     bodyHtml
@@ -704,7 +688,7 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
         <h1 id="project-heading">${escapeHtml(project.name)}</h1>
         <p class="lead">${escapeHtml(project.description)}</p>
 
-        <div style="margin-top: 1.5rem;">
+        <div class="project-service-tags">
           ${renderTagList(project.serviceTags, 'burgundy')}
         </div>
 
@@ -749,7 +733,7 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
 
   return renderLayout({
     site,
-    title: `${project.name} — ${site.studioName}`,
+    title: `${project.name} | ${site.studioName}`,
     description: project.description,
     activeNavKey: 'projects',
     bodyHtml

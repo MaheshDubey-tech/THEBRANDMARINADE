@@ -1,82 +1,74 @@
 (() => {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Desktop Hero Scroll Settling Into Framed Card
-  const heroSurface = document.querySelector('[data-hero-surface]');
-  if (heroSurface && !prefersReducedMotion) {
-    let ticking = false;
-    const updateHeroScroll = () => {
-      ticking = false;
-      if (window.innerWidth < 1024) {
-        heroSurface.style.setProperty('--hero-scroll', '0');
-        return;
-      }
-      const progress = Math.max(0, Math.min(1, window.scrollY / 360));
-      heroSurface.style.setProperty('--hero-scroll', progress.toFixed(4));
+  const hero = document.querySelector('[data-hero-surface]');
+  if (hero && !reduceMotion) {
+    let frame = 0;
+    const updateHero = () => {
+      frame = 0;
+      const progress = window.innerWidth < 1024
+        ? 0
+        : Math.max(0, Math.min(1, window.scrollY / 360));
+      hero.style.setProperty('--hero-scroll', progress.toFixed(3));
     };
-
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateHeroScroll);
-        ticking = true;
-      }
-    }, { passive: true });
-    window.addEventListener('resize', updateHeroScroll, { passive: true });
-    updateHeroScroll();
+    const queueHeroUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHero);
+    };
+    window.addEventListener('scroll', queueHeroUpdate, { passive: true });
+    window.addEventListener('resize', queueHeroUpdate, { passive: true });
+    updateHero();
   }
 
-  // 2. Mobile Navigation Drawer
   const navToggle = document.querySelector('[data-nav-toggle]');
   const mobileNav = document.querySelector('[data-mobile-nav]');
   if (navToggle && mobileNav) {
-    const closeMenu = () => {
+    const navIcon = navToggle.querySelector('.material-symbols-sharp');
+    const menuLinks = Array.from(mobileNav.querySelectorAll('a'));
+    const closeMenu = (returnFocus = false) => {
       mobileNav.classList.remove('is-open');
+      mobileNav.hidden = true;
       navToggle.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+      navToggle.setAttribute('aria-label', 'Open navigation menu');
+      if (navIcon) navIcon.textContent = 'menu';
+      if (returnFocus) navToggle.focus();
     };
 
     navToggle.addEventListener('click', () => {
-      const open = mobileNav.classList.toggle('is-open');
+      const open = navToggle.getAttribute('aria-expanded') !== 'true';
       navToggle.setAttribute('aria-expanded', String(open));
-      document.body.style.overflow = open ? 'hidden' : '';
+      navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      mobileNav.hidden = !open;
+      mobileNav.classList.toggle('is-open', open);
+      if (navIcon) navIcon.textContent = open ? 'close' : 'menu';
+      if (open && menuLinks[0]) menuLinks[0].focus();
     });
 
-    mobileNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileNav.classList.contains('is-open')) {
-        closeMenu();
-        navToggle.focus();
+    menuLinks.forEach((link) => link.addEventListener('click', () => closeMenu()));
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu(true);
       }
     });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && navToggle.getAttribute('aria-expanded') === 'true') closeMenu();
+    }, { passive: true });
   }
 
-  // 3. Home Section Active Nav Highlight (Home, Services, About, Contact)
-  const trackedSections = document.querySelectorAll('[data-nav-section]');
+  const trackedSections = Array.from(document.querySelectorAll('[data-nav-section]'));
   const navLinks = document.querySelectorAll('.site-nav__link[data-nav-key], .mobile-nav__link[data-nav-key]');
-  if (trackedSections.length > 0 && navLinks.length > 0) {
+  if (trackedSections.length && navLinks.length) {
     const setActiveKey = (activeKey) => {
       navLinks.forEach((link) => {
-        const isActive = link.dataset.navKey === activeKey;
-        if (isActive) {
-          link.classList.add('is-active');
-        } else {
-          link.classList.remove('is-active');
-        }
-
-        if (isActive) {
-          link.setAttribute('aria-current', activeKey === 'home' ? 'page' : 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
+        const active = link.dataset.navKey === activeKey;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', activeKey === 'home' ? 'page' : 'location');
+        else link.removeAttribute('aria-current');
       });
     };
 
     const updateActiveSection = () => {
       const marker = window.innerHeight * 0.35;
-      const current = Array.from(trackedSections).find((section) => {
+      const current = trackedSections.find((section) => {
         const bounds = section.getBoundingClientRect();
         return bounds.top <= marker && bounds.bottom > marker;
       });
@@ -87,85 +79,104 @@
       rootMargin: '-35% 0px -50% 0px',
       threshold: 0
     });
-
     trackedSections.forEach((section) => observer.observe(section));
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     updateActiveSection();
   }
 
-  // 4. Contact Form Validation & Submission Feedback
   const form = document.querySelector('[data-enquiry-form]');
   if (form) {
     const nameInput = form.querySelector('#contact-name');
     const emailInput = form.querySelector('#contact-email');
     const messageInput = form.querySelector('#contact-message');
-    const statusBox = form.querySelector('[data-form-status]');
+    const status = form.querySelector('[data-form-status]');
+    const submitButton = form.querySelector('[type="submit"]');
+    const fields = [nameInput, emailInput, messageInput].filter(Boolean);
+    const touched = new Set();
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    const setFieldError = (input, message) => {
-      const errorEl = form.querySelector(`[data-error-for="${input.id}"]`);
+    const setError = (input, message = '') => {
+      const error = form.querySelector(`[data-error-for="${input.id}"]`);
       if (message) {
         input.setAttribute('aria-invalid', 'true');
-        if (errorEl) errorEl.textContent = message;
+        if (error) error.textContent = message;
       } else {
         input.removeAttribute('aria-invalid');
-        if (errorEl) errorEl.textContent = '';
+        if (error) error.textContent = '';
       }
     };
 
-    const validate = () => {
-      let valid = true;
-      let firstInvalid = null;
-
-      if (!nameInput.value.trim()) {
-        setFieldError(nameInput, 'Enter your name.');
-        valid = false;
-        firstInvalid = firstInvalid || nameInput;
-      } else {
-        setFieldError(nameInput, '');
+    const validateField = (input) => {
+      const value = input.value.trim();
+      let message = '';
+      if (!value && input.required) {
+        message = `Enter your ${input.name === 'name' ? 'name' : input.name === 'email' ? 'email address' : 'message'}.`;
+      } else if (input.type === 'email' && value && !input.validity.valid) {
+        message = 'Enter an email address in the form name@example.com.';
       }
-
-      const emailVal = emailInput.value.trim();
-      if (!emailVal || !emailRegex.test(emailVal)) {
-        setFieldError(emailInput, 'Enter a valid email address.');
-        valid = false;
-        firstInvalid = firstInvalid || emailInput;
-      } else {
-        setFieldError(emailInput, '');
-      }
-
-      if (!messageInput.value.trim()) {
-        setFieldError(messageInput, 'Tell us briefly what is not working.');
-        valid = false;
-        firstInvalid = firstInvalid || messageInput;
-      } else {
-        setFieldError(messageInput, '');
-      }
-
-      if (firstInvalid) firstInvalid.focus();
-      return valid;
+      setError(input, message);
+      return !message;
     };
 
-    [nameInput, emailInput, messageInput].forEach((input) => {
+    const setStatus = (message, state = 'notice') => {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.state = state;
+      status.hidden = false;
+    };
+
+    fields.forEach((input) => {
+      input.addEventListener('blur', () => {
+        touched.add(input);
+        validateField(input);
+      });
       input.addEventListener('input', () => {
-        if (input.hasAttribute('aria-invalid')) {
-          setFieldError(input, '');
-        }
+        if (touched.has(input)) validateField(input);
+        if (status) status.hidden = true;
       });
     });
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!validate()) return;
-      if (statusBox) {
-        statusBox.classList.add('is-visible');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const invalid = fields.filter((input) => !validateField(input));
+      fields.forEach((input) => touched.add(input));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
       }
-      form.reset();
+
+      const endpoint = (form.dataset.endpoint || '').trim();
+      if (!endpoint) {
+        setStatus(`Nothing was sent. Email ${form.dataset.contactEmail || 'the studio'} to send your enquiry.`, 'notice');
+        return;
+      }
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+        submitButton.dataset.idleLabel = submitButton.textContent;
+        submitButton.textContent = 'Sending…';
+      }
+      setStatus('Sending your enquiry.', 'loading');
+
+      try {
+        const response = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+        setStatus('Thank you. We will come back to you within two working days.', 'success');
+        form.reset();
+        touched.clear();
+        fields.forEach((input) => setError(input));
+      } catch {
+        setStatus('We could not send your enquiry. Try again or email the studio directly.', 'error');
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.removeAttribute('aria-busy');
+          submitButton.textContent = submitButton.dataset.idleLabel || 'Send enquiry';
+        }
+      }
     });
   }
 
-  // 5. Studio Deck Pending-File Notice (when PPT not yet uploaded)
   const deckButton = document.querySelector('[data-deck-pending-btn]');
   const deckNote = document.querySelector('[data-deck-pending-note]');
   if (deckButton && deckNote) {

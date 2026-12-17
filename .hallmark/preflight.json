@@ -1,0 +1,21 @@
+{
+  "scanned": "2026-12-17",
+  "findings": {
+    "fonts": "Montserrat is explicitly requested and declared in src/styles/tokens.css:37; Google Fonts link emitted by scripts/build.mjs:233.",
+    "palette": "Brand palette tokens in src/styles/tokens.css:3-9: white, burgundy, obsidian, charcoal, antique gold.",
+    "motion": "Custom CSS transitions in src/styles/tokens.css:46-49 and scroll behavior in src/scripts/main.js:4-25.",
+    "spacing": "Fluid gutters, section spacing, and a 1200px capped container in src/styles/tokens.css:40-44.",
+    "framework": "Zero-dependency static Node build in package.json; Markdown content is rendered to route HTML by scripts/build.mjs."
+  },
+  "preserve": [
+    "The Brand Marinade logo and supplied brand palette.",
+    "Montserrat as the site font.",
+    "All existing route URLs, project details, navigation order, and footer content.",
+    "Image fields and image slots empty until the user provides photography."
+  ],
+  "introduce": [
+    "A more authored editorial portfolio composition informed by Hallmark Studio, adapting its measured print-system language to the existing palette and font.",
+    "Clearer visual hierarchy, responsive spacing, stronger component interaction states, and one restrained motion treatment.",
+    "Explicit frontend form states that do not claim an enquiry was sent when no backend is connected."
+  ]
+}

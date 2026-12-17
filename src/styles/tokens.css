@@ -1,5 +1,5 @@
 :root {
-  /* Brand Marinade Palette */
+  /* Hallmark · brand tokens · The Brand Marinade */
   --color-white: #FFFFFF;
   --color-burgundy: #6C1D2A;
   --color-burgundy-deep: #4A121C;
@@ -7,44 +7,128 @@
   --color-charcoal: #4D4D4D;
   --color-gold: #C4964B;
   --color-gold-hover: #D4A75C;
+  --color-paper-soft: #F3F1ED;
+  --color-paper-dark: #1D1D1F;
+  --color-burgundy-soft: #581621;
 
-  /* Surface & Text Semantic Tokens */
-  --text-on-light: #121212;
-  --text-muted-on-light: #4D4D4D;
-  --text-on-dark: #FFFFFF;
-  --text-muted-on-dark: rgba(255, 255, 255, 0.80);
+  --color-border-light: rgba(18, 18, 18, 0.14);
+  --color-shadow-nav: rgba(18, 18, 18, 0.12);
+  --color-border-dark: rgba(255, 255, 255, 0.20);
+  --color-border-gold: rgba(196, 150, 75, 0.45);
+  --color-border-gold-soft: rgba(196, 150, 75, 0.35);
+  --color-border-gold-faint: rgba(196, 150, 75, 0.22);
+  --color-border-gold-low: rgba(196, 150, 75, 0.25);
+  --color-border-gold-medium: rgba(196, 150, 75, 0.38);
+  --color-border-burgundy-soft: rgba(108, 29, 42, 0.30);
+  --color-placeholder-dark-border: rgba(196, 150, 75, 0.28);
+  --color-placeholder-burgundy-border: rgba(196, 150, 75, 0.35);
+  --color-muted-on-dark: rgba(255, 255, 255, 0.80);
+  --color-muted-on-dark-strong: rgba(255, 255, 255, 0.78);
+  --color-placeholder: rgba(255, 255, 255, 0.45);
+  --color-nav-active: #D4A75C;
+  --color-field-border: rgba(255, 255, 255, 0.32);
+  --color-overlay-strong: rgba(74, 18, 28, 0.94);
+  --color-overlay-medium: rgba(108, 29, 42, 0.84);
+  --color-overlay-soft: rgba(18, 18, 18, 0.56);
+  --color-gold-wash: rgba(196, 150, 75, 0.10);
+  --color-gold-wash-soft: rgba(196, 150, 75, 0.08);
+  --color-gold-wash-strong: rgba(196, 150, 75, 0.14);
+  --color-error: #6C1D2A;
+  --color-error-on-dark: #D4A75C;
+  --color-success: #4D4D4D;
 
-  /* Placeholder Grounds (Empty Image Slots) */
-  --placeholder-light-bg: #F3F1ED;
-  --placeholder-light-border: rgba(18, 18, 18, 0.14);
-  --placeholder-light-icon: rgba(18, 18, 18, 0.36);
+  /* Hallmark's shared scaffold names mapped to the supplied brand colors. */
+  --color-paper: var(--color-white);
+  --color-paper-2: var(--color-paper-soft);
+  --color-paper-3: var(--color-paper-soft);
+  --color-ink: var(--color-obsidian);
+  --color-ink-2: var(--color-charcoal);
+  --color-muted: var(--color-charcoal);
+  --color-rule: var(--color-border-light);
+  --color-accent: var(--color-gold);
+  --color-accent-ink: var(--color-obsidian);
+  --color-focus: var(--color-gold);
 
-  --placeholder-dark-bg: #1D1D1F;
-  --placeholder-dark-border: rgba(196, 150, 75, 0.28);
-  --placeholder-dark-icon: rgba(196, 150, 75, 0.55);
+  --text-on-light: var(--color-obsidian);
+  --text-muted-on-light: var(--color-charcoal);
+  --text-on-dark: var(--color-white);
+  --text-muted-on-dark: var(--color-muted-on-dark);
+  --border-light: var(--color-border-light);
+  --border-dark: var(--color-border-dark);
+  --border-gold: var(--color-gold);
+  --border-gold-soft: var(--color-border-gold);
 
-  --placeholder-burgundy-bg: #581621;
-  --placeholder-burgundy-border: rgba(196, 150, 75, 0.35);
-  --placeholder-burgundy-icon: rgba(196, 150, 75, 0.65);
-
-  /* Hairlines & Borders */
-  --border-light: rgba(18, 18, 18, 0.14);
-  --border-dark: rgba(255, 255, 255, 0.20);
-  --border-gold: #C4964B;
-  --border-gold-soft: rgba(196, 150, 75, 0.45);
-
-  /* Typography */
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-icons: 'Material Symbols Sharp';
 
-  /* Layout & Spacing */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+
   --container-max: 1200px;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --container: var(--container-max);
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --gap-columns: 32px;
   --nav-height: 76px;
   --section-space: clamp(4.5rem, 8.5vw, 8rem);
   --section-space-compact: clamp(3rem, 6vw, 5rem);
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 180ms;
-  --dur-med: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --dur-fast: var(--dur-micro);
+  --dur-med: var(--dur-short);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --radius-card: 0;
+  --radius-control: 0;
+  --rule-hair: 1px;
+  --shadow-card: none;
+  --tracking-display: -0.035em;
+}
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; }
+}
+
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-micro: 0ms; --dur-short: 0ms; --dur-long: 0ms; }
 }
