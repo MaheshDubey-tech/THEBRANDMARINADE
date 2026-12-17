@@ -356,6 +356,21 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
     </div>
   </footer>
 
+  <nav class="contact-quick-actions" aria-label="Contact the studio">
+    <a class="contact-quick-actions__link" href="https://wa.me/919820236928?text=Hello%2C%20I%E2%80%99d%20like%20to%20ask%20about%20your%20brand%20identity%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with The Brand Marinade on WhatsApp">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3.5a12 12 0 0 0-10.2 18.3L4.2 28l6.4-1.7A12 12 0 1 0 16 3.5Z"/><path d="M12 10.2c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.6 7.1 6.2 3.5 1.4 4.2 1.1 5 .9.8-.1 2.5-1 2.8-1.9.4-.9.4-1.7.3-1.9-.1-.2-.4-.3-.9-.6s-2.5-1.2-2.9-1.4c-.4-.1-.7-.2-1 .3-.3.5-1.1 1.4-1.4 1.7-.3.3-.5.4-1 .1-.5-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.5 0-.7.2-.9l.7-.8c.2-.3.3-.5.5-.8.1-.3 0-.6 0-.8l-1.3-2.6Z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a class="contact-quick-actions__link" href="tel:+919820236928" aria-label="Call The Brand Marinade at +91 98202 36928">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h3l2 5-2 1.5a15 15 0 0 0 6.5 6.5L16 14l5 2v3c0 1.1-.9 2-2 2C10.2 21 3 13.8 3 5c0-1.1.9-2 2-2Z"/></svg>
+      <span>Call</span>
+    </a>
+    <a class="contact-quick-actions__link" href="mailto:hello@thebrandmarinade.com" aria-label="Email The Brand Marinade">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>
+      <span>Email</span>
+    </a>
+  </nav>
+
   <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
     <div class="cookie-banner__copy">
       <h2 id="cookie-heading">Your privacy choices</h2>
@@ -579,20 +594,58 @@ function buildHomePage(site, tagsList, projects) {
                 <span class="field__error" id="contact-name-error" data-error-for="contact-name" aria-live="polite"></span>
               </div>
               <div class="field">
+                <label for="contact-phone">Phone number <span class="required-note">Required</span></label>
+                <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98…" aria-describedby="contact-phone-help contact-phone-error" aria-required="true" required />
+                <span class="field__help" id="contact-phone-help">Include your country code if you are outside India.</span>
+                <span class="field__error" id="contact-phone-error" data-error-for="contact-phone" aria-live="polite"></span>
+              </div>
+              <div class="field">
                 <label for="contact-email">Email <span class="required-note">Required</span></label>
                 <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" aria-required="true" required />
                 <span class="field__error" id="contact-email-error" data-error-for="contact-email" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-message">Message <span class="required-note">Required</span></label>
-                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" aria-required="true" required></textarea>
+                <label for="contact-business">Business name <span class="required-note">Required</span></label>
+                <input id="contact-business" name="businessName" type="text" autocomplete="organization" placeholder="Your company or brand" aria-describedby="contact-business-error" aria-required="true" required />
+                <span class="field__error" id="contact-business-error" data-error-for="contact-business" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-website">Website <span class="optional-note">Optional</span></label>
+                <input id="contact-website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" aria-describedby="contact-website-error" />
+                <span class="field__error" id="contact-website-error" data-error-for="contact-website" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-service">Service you’re interested in <span class="required-note">Required</span></label>
+                <select id="contact-service" name="service" aria-describedby="contact-service-error" aria-required="true" required>
+                  <option value="">Choose a service</option>
+                  <option value="brand-strategy">Positioning</option>
+                  <option value="naming-and-verbal-identity">Naming and voice</option>
+                  <option value="visual-identity">Visual identity</option>
+                  <option value="guidelines-and-rollout">Brand guidelines and rollout</option>
+                  <option value="full-identity">A complete brand identity</option>
+                  <option value="not-sure">I’m not sure yet</option>
+                </select>
+                <span class="field__error" id="contact-service-error" data-error-for="contact-service" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-business-details">About the business <span class="required-note">Required</span></label>
+                <textarea id="contact-business-details" name="businessDetails" placeholder="What does your business do, and who does it serve?" aria-describedby="contact-business-details-error" aria-required="true" required></textarea>
+                <span class="field__error" id="contact-business-details-error" data-error-for="contact-business-details" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-message">What would you like help with? <span class="required-note">Required</span></label>
+                <textarea id="contact-message" name="message" placeholder="Tell us what prompted you to get in touch." aria-describedby="contact-message-error" aria-required="true" required></textarea>
                 <span class="field__error" id="contact-message-error" data-error-for="contact-message" aria-live="polite"></span>
+              </div>
+              <div class="field enquiry-form__trap" aria-hidden="true">
+                <label for="contact-company-site">Leave this field empty</label>
+                <input id="contact-company-site" name="companySite" type="text" tabindex="-1" autocomplete="off" />
               </div>
               <div class="consent-field">
                 <input id="contact-consent" name="consent" type="checkbox" value="yes" required aria-describedby="contact-consent-help contact-consent-error" />
                 <div>
-                  <label for="contact-consent">Use my details to reply to this enquiry</label>
-                  <p id="contact-consent-help">Your details are used only to respond, not for a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
+                  <label for="contact-consent">Use these details to respond to my enquiry</label>
+                  <p id="contact-consent-help">We’ll use your contact and business details to respond by email, phone or WhatsApp. They won’t be added to a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
                   <span class="field__error" id="contact-consent-error" data-error-for="contact-consent" aria-live="polite"></span>
                 </div>
               </div>
@@ -600,6 +653,7 @@ function buildHomePage(site, tagsList, projects) {
                 <button type="submit" class="btn btn--primary" aria-label="Send your enquiry to The Brand Marinade">Send enquiry</button>
               </div>
               <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+              <a class="form-whatsapp-followup" data-form-whatsapp hidden target="_blank" rel="noopener noreferrer">Send a copy on WhatsApp</a>
             </form>
           </div>
 

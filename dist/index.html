@@ -1034,8 +1034,23 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   color: var(--color-white);
 }
 
+.required-note,
+.optional-note {
+  margin-left: 0.4rem;
+  color: var(--color-muted-on-dark);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.field__help {
+  color: var(--color-muted-on-dark);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   padding: var(--space-sm) 0;
   border: 0;
@@ -1053,20 +1068,48 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   min-height: 92px;
 }
 
+.field select {
+  appearance: none;
+  padding-right: 2.25rem;
+  border-radius: 0;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%), linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--color-white);
+}
+
+.field select:invalid { color: var(--color-placeholder); }
+.field select option { background: var(--color-obsidian); color: var(--color-white); }
+
+.enquiry-form__trap {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .field input::placeholder,
 .field textarea::placeholder {
   color: var(--color-placeholder);
 }
 
 .field input:focus-visible,
-.field textarea:focus-visible {
+.field textarea:focus-visible,
+.field select:focus-visible {
   outline: 2px solid var(--color-gold-hover);
   outline-offset: 4px;
   border-bottom-color: var(--color-gold);
 }
 
 .field input[aria-invalid="true"],
-.field textarea[aria-invalid="true"] {
+.field textarea[aria-invalid="true"],
+.field select[aria-invalid="true"] {
   border-bottom-color: var(--color-error-on-dark);
 }
 
@@ -1087,6 +1130,57 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   display: block;
 }
 .form-status[data-state="error"] { border-color: var(--color-error-on-dark); }
+
+.form-whatsapp-followup {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-border-gold);
+  border-radius: 999px;
+  color: var(--color-gold-hover);
+  text-decoration: none;
+}
+.form-whatsapp-followup:hover { background: var(--color-gold-wash); }
+.form-whatsapp-followup:focus-visible { outline: 2px solid var(--color-gold-hover); outline-offset: 3px; }
+
+.contact-quick-actions {
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: 50%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-gold-soft);
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 12px 32px rgba(18, 18, 18, 0.16);
+  transform: translateY(-50%);
+}
+
+.contact-quick-actions__link {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-paper-soft);
+  color: var(--color-burgundy);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.contact-quick-actions__link:hover { background: var(--color-burgundy); color: var(--color-white); transform: scale(1.06); }
+.contact-quick-actions__link:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+.contact-quick-actions__link svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contact-quick-actions__link:first-child svg path:first-child { fill: none; }
+.contact-quick-actions__link:first-child svg path:last-child { fill: currentColor; stroke: currentColor; stroke-width: 0.5; }
+.contact-quick-actions__link span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 640px) {
+  .contact-quick-actions { right: max(0.5rem, env(safe-area-inset-right)); gap: 0.35rem; padding: 0.35rem; }
+  .contact-quick-actions__link { width: 2.75rem; height: 2.75rem; }
+}
 
 /* ==========================================================================
    Projects & All Projects — Two-Column Editorial Archive Grid
@@ -1829,20 +1923,58 @@ a.btn[download]:hover::after { transform: translateY(2px); }
                 <span class="field__error" id="contact-name-error" data-error-for="contact-name" aria-live="polite"></span>
               </div>
               <div class="field">
+                <label for="contact-phone">Phone number <span class="required-note">Required</span></label>
+                <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98…" aria-describedby="contact-phone-help contact-phone-error" aria-required="true" required />
+                <span class="field__help" id="contact-phone-help">Include your country code if you are outside India.</span>
+                <span class="field__error" id="contact-phone-error" data-error-for="contact-phone" aria-live="polite"></span>
+              </div>
+              <div class="field">
                 <label for="contact-email">Email <span class="required-note">Required</span></label>
                 <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" aria-describedby="contact-email-error" aria-required="true" required />
                 <span class="field__error" id="contact-email-error" data-error-for="contact-email" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="contact-message">Message <span class="required-note">Required</span></label>
-                <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" aria-required="true" required></textarea>
+                <label for="contact-business">Business name <span class="required-note">Required</span></label>
+                <input id="contact-business" name="businessName" type="text" autocomplete="organization" placeholder="Your company or brand" aria-describedby="contact-business-error" aria-required="true" required />
+                <span class="field__error" id="contact-business-error" data-error-for="contact-business" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-website">Website <span class="optional-note">Optional</span></label>
+                <input id="contact-website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" aria-describedby="contact-website-error" />
+                <span class="field__error" id="contact-website-error" data-error-for="contact-website" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-service">Service you’re interested in <span class="required-note">Required</span></label>
+                <select id="contact-service" name="service" aria-describedby="contact-service-error" aria-required="true" required>
+                  <option value="">Choose a service</option>
+                  <option value="brand-strategy">Positioning</option>
+                  <option value="naming-and-verbal-identity">Naming and voice</option>
+                  <option value="visual-identity">Visual identity</option>
+                  <option value="guidelines-and-rollout">Brand guidelines and rollout</option>
+                  <option value="full-identity">A complete brand identity</option>
+                  <option value="not-sure">I’m not sure yet</option>
+                </select>
+                <span class="field__error" id="contact-service-error" data-error-for="contact-service" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-business-details">About the business <span class="required-note">Required</span></label>
+                <textarea id="contact-business-details" name="businessDetails" placeholder="What does your business do, and who does it serve?" aria-describedby="contact-business-details-error" aria-required="true" required></textarea>
+                <span class="field__error" id="contact-business-details-error" data-error-for="contact-business-details" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="contact-message">What would you like help with? <span class="required-note">Required</span></label>
+                <textarea id="contact-message" name="message" placeholder="Tell us what prompted you to get in touch." aria-describedby="contact-message-error" aria-required="true" required></textarea>
                 <span class="field__error" id="contact-message-error" data-error-for="contact-message" aria-live="polite"></span>
+              </div>
+              <div class="field enquiry-form__trap" aria-hidden="true">
+                <label for="contact-company-site">Leave this field empty</label>
+                <input id="contact-company-site" name="companySite" type="text" tabindex="-1" autocomplete="off" />
               </div>
               <div class="consent-field">
                 <input id="contact-consent" name="consent" type="checkbox" value="yes" required aria-describedby="contact-consent-help contact-consent-error" />
                 <div>
-                  <label for="contact-consent">Use my details to reply to this enquiry</label>
-                  <p id="contact-consent-help">Your details are used only to respond, not for a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
+                  <label for="contact-consent">Use these details to respond to my enquiry</label>
+                  <p id="contact-consent-help">We’ll use your contact and business details to respond by email, phone or WhatsApp. They won’t be added to a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
                   <span class="field__error" id="contact-consent-error" data-error-for="contact-consent" aria-live="polite"></span>
                 </div>
               </div>
@@ -1850,6 +1982,7 @@ a.btn[download]:hover::after { transform: translateY(2px); }
                 <button type="submit" class="btn btn--primary" aria-label="Send your enquiry to The Brand Marinade">Send enquiry</button>
               </div>
               <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+              <a class="form-whatsapp-followup" data-form-whatsapp hidden target="_blank" rel="noopener noreferrer">Send a copy on WhatsApp</a>
             </form>
           </div>
 
@@ -1889,6 +2022,21 @@ a.btn[download]:hover::after { transform: translateY(2px); }
       </div>
     </div>
   </footer>
+
+  <nav class="contact-quick-actions" aria-label="Contact the studio">
+    <a class="contact-quick-actions__link" href="https://wa.me/919820236928?text=Hello%2C%20I%E2%80%99d%20like%20to%20ask%20about%20your%20brand%20identity%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with The Brand Marinade on WhatsApp">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3.5a12 12 0 0 0-10.2 18.3L4.2 28l6.4-1.7A12 12 0 1 0 16 3.5Z"/><path d="M12 10.2c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.6 7.1 6.2 3.5 1.4 4.2 1.1 5 .9.8-.1 2.5-1 2.8-1.9.4-.9.4-1.7.3-1.9-.1-.2-.4-.3-.9-.6s-2.5-1.2-2.9-1.4c-.4-.1-.7-.2-1 .3-.3.5-1.1 1.4-1.4 1.7-.3.3-.5.4-1 .1-.5-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.5 0-.7.2-.9l.7-.8c.2-.3.3-.5.5-.8.1-.3 0-.6 0-.8l-1.3-2.6Z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a class="contact-quick-actions__link" href="tel:+919820236928" aria-label="Call The Brand Marinade at +91 98202 36928">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h3l2 5-2 1.5a15 15 0 0 0 6.5 6.5L16 14l5 2v3c0 1.1-.9 2-2 2C10.2 21 3 13.8 3 5c0-1.1.9-2 2-2Z"/></svg>
+      <span>Call</span>
+    </a>
+    <a class="contact-quick-actions__link" href="mailto:hello@thebrandmarinade.com" aria-label="Email The Brand Marinade">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>
+      <span>Email</span>
+    </a>
+  </nav>
 
   <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
     <div class="cookie-banner__copy">

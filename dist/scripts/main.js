@@ -151,12 +151,18 @@
   const form = document.querySelector('[data-enquiry-form]');
   if (form) {
     const nameInput = form.querySelector('#contact-name');
+    const phoneInput = form.querySelector('#contact-phone');
     const emailInput = form.querySelector('#contact-email');
+    const businessInput = form.querySelector('#contact-business');
+    const websiteInput = form.querySelector('#contact-website');
+    const serviceInput = form.querySelector('#contact-service');
+    const detailsInput = form.querySelector('#contact-business-details');
     const messageInput = form.querySelector('#contact-message');
     const consentInput = form.querySelector('#contact-consent');
     const status = form.querySelector('[data-form-status]');
+    const whatsappFollowup = form.querySelector('[data-form-whatsapp]');
     const submitButton = form.querySelector('[type="submit"]');
-    const fields = [nameInput, emailInput, messageInput].filter(Boolean);
+    const fields = [nameInput, phoneInput, emailInput, businessInput, websiteInput, serviceInput, detailsInput, messageInput].filter(Boolean);
     const touched = new Set();
 
     const setError = (input, message = '') => {
@@ -179,9 +185,15 @@
       const value = input.value.trim();
       let message = '';
       if (!value && input.required) {
-        message = `Enter your ${input.name === 'name' ? 'name' : input.name === 'email' ? 'email address' : 'message'}.`;
+        const labels = { name: 'name', phone: 'phone number', email: 'email address', businessName: 'business name', service: 'a service', businessDetails: 'a short description of the business', message: 'a message' };
+        message = `Enter ${labels[input.name] || 'a value'}.`;
       } else if (input.type === 'email' && value && !input.validity.valid) {
         message = 'Enter an email address in the form name@example.com.';
+      } else if (input.type === 'tel' && value) {
+        const digits = value.replace(/\D/g, '');
+        if (!/^[+0-9\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) message = 'Enter a phone number with 7 to 15 digits.';
+      } else if (input.type === 'url' && value && !input.validity.valid) {
+        message = 'Enter a website address beginning with https:// or http://.';
       }
       setError(input, message);
       return !message;
@@ -248,6 +260,7 @@
         submitButton.textContent = 'Sending…';
       }
       setStatus('Sending your enquiry.', 'loading');
+      if (whatsappFollowup) whatsappFollowup.hidden = true;
 
       try {
         const response = await fetch(endpointUrl, {
@@ -255,7 +268,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: nameInput.value.trim(),
+            phone: phoneInput.value.trim(),
             email: emailInput.value.trim(),
+            businessName: businessInput.value.trim(),
+            website: websiteInput.value.trim(),
+            service: serviceInput.value,
+            businessDetails: detailsInput.value.trim(),
             message: messageInput.value.trim(),
             consent: Boolean(consentInput?.checked)
           }),
@@ -263,8 +281,19 @@
           mode: 'same-origin',
           redirect: 'error'
         });
-        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
-        setStatus('Your enquiry was received and saved. Thanks for reaching out.', 'success');
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.received) throw new Error(result.error || `Request failed with status ${response.status}`);
+        const delivery = result.delivery || {};
+        const sent = [delivery.email === 'sent' ? 'email' : '', delivery.whatsapp === 'sent' ? 'WhatsApp' : ''].filter(Boolean);
+        const notSent = [delivery.email !== 'sent' ? 'email' : '', delivery.whatsapp !== 'sent' ? 'WhatsApp' : ''].filter(Boolean);
+        let confirmation = 'Your enquiry was saved.';
+        if (sent.length) confirmation += ` Sent to the studio by ${sent.join(' and ')}.`;
+        if (notSent.length) confirmation += ` ${notSent.join(' and ')} delivery is not configured or could not be completed; your enquiry is saved locally.`;
+        setStatus(confirmation, 'success');
+        if (whatsappFollowup && result.whatsappUrl) {
+          whatsappFollowup.href = result.whatsappUrl;
+          whatsappFollowup.hidden = delivery.whatsapp === 'sent';
+        }
         form.reset();
         touched.clear();
         fields.forEach((input) => setError(input));

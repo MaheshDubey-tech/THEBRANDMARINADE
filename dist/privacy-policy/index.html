@@ -1034,8 +1034,23 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   color: var(--color-white);
 }
 
+.required-note,
+.optional-note {
+  margin-left: 0.4rem;
+  color: var(--color-muted-on-dark);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.field__help {
+  color: var(--color-muted-on-dark);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   padding: var(--space-sm) 0;
   border: 0;
@@ -1053,20 +1068,48 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   min-height: 92px;
 }
 
+.field select {
+  appearance: none;
+  padding-right: 2.25rem;
+  border-radius: 0;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%), linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--color-white);
+}
+
+.field select:invalid { color: var(--color-placeholder); }
+.field select option { background: var(--color-obsidian); color: var(--color-white); }
+
+.enquiry-form__trap {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .field input::placeholder,
 .field textarea::placeholder {
   color: var(--color-placeholder);
 }
 
 .field input:focus-visible,
-.field textarea:focus-visible {
+.field textarea:focus-visible,
+.field select:focus-visible {
   outline: 2px solid var(--color-gold-hover);
   outline-offset: 4px;
   border-bottom-color: var(--color-gold);
 }
 
 .field input[aria-invalid="true"],
-.field textarea[aria-invalid="true"] {
+.field textarea[aria-invalid="true"],
+.field select[aria-invalid="true"] {
   border-bottom-color: var(--color-error-on-dark);
 }
 
@@ -1087,6 +1130,57 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   display: block;
 }
 .form-status[data-state="error"] { border-color: var(--color-error-on-dark); }
+
+.form-whatsapp-followup {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-border-gold);
+  border-radius: 999px;
+  color: var(--color-gold-hover);
+  text-decoration: none;
+}
+.form-whatsapp-followup:hover { background: var(--color-gold-wash); }
+.form-whatsapp-followup:focus-visible { outline: 2px solid var(--color-gold-hover); outline-offset: 3px; }
+
+.contact-quick-actions {
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: 50%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-gold-soft);
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 12px 32px rgba(18, 18, 18, 0.16);
+  transform: translateY(-50%);
+}
+
+.contact-quick-actions__link {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-paper-soft);
+  color: var(--color-burgundy);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.contact-quick-actions__link:hover { background: var(--color-burgundy); color: var(--color-white); transform: scale(1.06); }
+.contact-quick-actions__link:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+.contact-quick-actions__link svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contact-quick-actions__link:first-child svg path:first-child { fill: none; }
+.contact-quick-actions__link:first-child svg path:last-child { fill: currentColor; stroke: currentColor; stroke-width: 0.5; }
+.contact-quick-actions__link span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 640px) {
+  .contact-quick-actions { right: max(0.5rem, env(safe-area-inset-right)); gap: 0.35rem; padding: 0.35rem; }
+  .contact-quick-actions__link { width: 2.75rem; height: 2.75rem; }
+}
 
 /* ==========================================================================
    Projects & All Projects — Two-Column Editorial Archive Grid
@@ -1618,14 +1712,14 @@ a.btn[download]:hover::after { transform: translateY(2px); }
       <div class="container"><article class="prose legal-copy"><h2>Who operates this site
 The Brand Marinade is an independent brand identity studio based in Mumbai, India. For privacy questions or requests, email <a href="mailto:hello@thebrandmarinade.com">hello@thebrandmarinade.com</a>. Replace this contact if the studio appoints a different privacy contact.</h2>
 <h2>What we collect and why
-If you send an enquiry, the site asks only for your name, email address, message and agreement that we may use those details to respond. The browser also stores your necessary/optional analytics choice so the banner can remember it. We use enquiry details to respond to your request and discuss a possible project. We do not use enquiry details for a mailing list or advertising.</h2>
+If you send an enquiry, the site asks for your name, phone number, email address, business name, the service you are interested in, a short business description and your message. A website address is optional. We do not ask for or store an identity number. We use the details you provide to respond to your request and discuss a possible project. We do not use enquiry details for a mailing list or advertising.</h2>
 <p>If you allow optional analytics, the site keeps an in-memory daily count for the page category you visit. It does not include your name, email address, full URL, device identifier or IP address. Counts are cleared when the backend restarts. Analytics is first-party and is off until you choose to allow it.</p>
 <p>The application temporarily uses the network address of a request in memory to limit abusive form submissions. It is not written to the enquiry record. The web host or reverse proxy used for a future deployment may create its own technical logs; those practices depend on the selected host and should be reviewed before launch.</p>
 <h2>Where information goes and how long it stays
-Enquiries are stored in a private local data file so the studio can respond. The application removes enquiry records older than 90 days when it starts and before it accepts a new enquiry. If an enquiry leads to a client engagement, related records may be kept for the duration needed to manage that work or meet legal obligations.</h2>
+Enquiries are stored in a private local data file so the studio can respond. The application removes enquiry records older than 90 days when it starts and before it accepts a new enquiry. If configured, the enquiry is also sent through Resend for email delivery and the WhatsApp Business Cloud API using an approved message template. Those providers process the enquiry details to deliver the message. If an enquiry leads to a client engagement, related records may be kept for the duration needed to manage that work or meet legal obligations.</h2>
 <p>This site loads Montserrat and Material Symbols from Google Fonts. A visit can therefore send standard connection information, such as your IP address and browser request, to Google to deliver those font files. We do not currently embed social feeds, maps, video players, advertising pixels or session-replay tools.</p>
 <h2>Your choices and requests
-You can decline optional analytics or change your choice at any time with Cookie settings in the footer. You can ask to access, correct or delete information you sent by emailing <a href="mailto:hello@thebrandmarinade.com">hello@thebrandmarinade.com</a>. We will review and respond to the request and retain information only where it is needed for the stated purpose or required by law.</h2>
+You can decline optional analytics or change your choice at any time with Cookie settings in the footer. You can ask to access, correct or delete information you sent by emailing <a href="mailto:hello@thebrandmarinade.com">hello@thebrandmarinade.com</a>. The form includes required consent before sending your details for a response. We will review requests and retain information only where it is needed for the stated purpose or required by law.</h2>
 <h2>Security and changes
 The enquiry service validates input, accepts same-origin requests, limits request size and submission frequency, and keeps enquiry storage outside the public website directory. No online service can promise absolute security. This notice describes the current site implementation and may change when hosting, analytics or enquiry providers change.</h2>
 <h2>Legal information
@@ -1661,6 +1755,21 @@ India&#39;s Digital Personal Data Protection Act, 2023 and Digital Personal Data
       </div>
     </div>
   </footer>
+
+  <nav class="contact-quick-actions" aria-label="Contact the studio">
+    <a class="contact-quick-actions__link" href="https://wa.me/919820236928?text=Hello%2C%20I%E2%80%99d%20like%20to%20ask%20about%20your%20brand%20identity%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with The Brand Marinade on WhatsApp">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3.5a12 12 0 0 0-10.2 18.3L4.2 28l6.4-1.7A12 12 0 1 0 16 3.5Z"/><path d="M12 10.2c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.6 7.1 6.2 3.5 1.4 4.2 1.1 5 .9.8-.1 2.5-1 2.8-1.9.4-.9.4-1.7.3-1.9-.1-.2-.4-.3-.9-.6s-2.5-1.2-2.9-1.4c-.4-.1-.7-.2-1 .3-.3.5-1.1 1.4-1.4 1.7-.3.3-.5.4-1 .1-.5-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.5 0-.7.2-.9l.7-.8c.2-.3.3-.5.5-.8.1-.3 0-.6 0-.8l-1.3-2.6Z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a class="contact-quick-actions__link" href="tel:+919820236928" aria-label="Call The Brand Marinade at +91 98202 36928">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h3l2 5-2 1.5a15 15 0 0 0 6.5 6.5L16 14l5 2v3c0 1.1-.9 2-2 2C10.2 21 3 13.8 3 5c0-1.1.9-2 2-2Z"/></svg>
+      <span>Call</span>
+    </a>
+    <a class="contact-quick-actions__link" href="mailto:hello@thebrandmarinade.com" aria-label="Email The Brand Marinade">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>
+      <span>Email</span>
+    </a>
+  </nav>
 
   <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
     <div class="cookie-banner__copy">

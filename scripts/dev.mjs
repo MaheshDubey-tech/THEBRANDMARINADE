@@ -12,12 +12,22 @@ const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || '';
 const PORT = Number(process.env.PORT || 4321);
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-const MAX_BODY_BYTES = 8192;
+const MAX_BODY_BYTES = 12_288;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const enquiriesByAddress = new Map();
 const analyticsByDay = new Map();
 const analyticsRate = { start: Date.now(), count: 0 };
 let inlineStyleHash = '';
+const STUDIO_EMAIL = process.env.ENQUIRY_TO_EMAIL || 'hello@thebrandmarinade.com';
+const WHATSAPP_RECIPIENT = (process.env.WHATSAPP_NOTIFY_TO || '919820236928').replace(/\D/g, '');
+const SERVICE_LABELS = {
+  'brand-strategy': 'Positioning',
+  'naming-and-verbal-identity': 'Naming and voice',
+  'visual-identity': 'Visual identity',
+  'guidelines-and-rollout': 'Brand guidelines and rollout',
+  'full-identity': 'A complete brand identity',
+  'not-sure': 'Not sure yet'
+};
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -48,6 +58,91 @@ function sendJson(res, status, payload) {
 function sendText(res, status, text, headers = {}) {
   res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...headers });
   res.end(text);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+function enquirySummary(enquiry) {
+  return [
+    'New website enquiry',
+    `Name: ${enquiry.name}`,
+    `Phone: ${enquiry.phone}`,
+    `Email: ${enquiry.email}`,
+    `Business: ${enquiry.businessName}`,
+    enquiry.website ? `Website: ${enquiry.website}` : '',
+    `Service: ${SERVICE_LABELS[enquiry.service]}`,
+    `About the business: ${enquiry.businessDetails}`,
+    `Enquiry: ${enquiry.message}`
+  ].filter(Boolean).join('\n');
+}
+
+async function sendEnquiryEmail(enquiry) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.ENQUIRY_FROM_EMAIL;
+  if (!apiKey || !from) return 'not_configured';
+  try {
+    const summary = enquirySummary(enquiry);
+    const paragraphs = summary.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [STUDIO_EMAIL],
+        reply_to: enquiry.email,
+        subject: `New brand enquiry: ${enquiry.businessName}`,
+        text: summary,
+        html: `<div>${paragraphs}</div>`
+      }),
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) {
+      console.error(`Enquiry email delivery failed with status ${response.status}.`);
+      return 'failed';
+    }
+    return 'sent';
+  } catch {
+    console.error('Enquiry email delivery failed due to a provider connection error.');
+    return 'failed';
+  }
+}
+
+async function sendEnquiryWhatsApp(enquiry) {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
+  if (!token || !phoneNumberId || !templateName) return 'not_configured';
+  const version = process.env.WHATSAPP_GRAPH_API_VERSION || 'v27.0';
+  if (!/^v\d+\.\d+$/.test(version) || !/^\d+$/.test(phoneNumberId) || !/^\d{7,15}$/.test(WHATSAPP_RECIPIENT)) return 'failed';
+  try {
+    const summary = enquirySummary(enquiry).slice(0, 950);
+    const response = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: WHATSAPP_RECIPIENT,
+        type: 'template',
+        template: {
+          name: templateName,
+          language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'en' },
+          components: [{ type: 'body', parameters: [{ type: 'text', text: summary }] }]
+        }
+      }),
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) {
+      console.error(`Enquiry WhatsApp delivery failed with status ${response.status}.`);
+      return 'failed';
+    }
+    return 'sent';
+  } catch {
+    console.error('Enquiry WhatsApp delivery failed due to a provider connection error.');
+    return 'failed';
+  }
 }
 
 function isSameOrigin(req) {
@@ -141,21 +236,41 @@ function handleEnquiry(req, res) {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return sendJson(res, 400, { error: 'The enquiry format is invalid.' });
     const name = cleanText(payload.name, 120);
     const email = cleanText(payload.email, 254);
+    const phone = cleanText(payload.phone, 40);
+    const businessName = cleanText(payload.businessName, 160);
+    const website = cleanText(payload.website || '', 300);
+    const service = cleanText(payload.service, 60);
+    const businessDetails = cleanText(payload.businessDetails, 2000);
     const message = cleanText(payload.message, 3000);
     const consent = payload.consent === true;
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    const allowedFields = new Set(['name', 'email', 'message', 'consent']);
+    const phoneDigits = phone.replace(/\D/g, '');
+    const phoneOk = /^\+?[0-9\s().-]+$/.test(phone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
+    let websiteOk = !website;
+    if (website) {
+      try {
+        const parsed = new URL(website);
+        websiteOk = ['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
+      } catch { websiteOk = false; }
+    }
+    const allowedFields = new Set(['name', 'phone', 'email', 'businessName', 'website', 'service', 'businessDetails', 'message', 'consent', 'companySite']);
     if (Object.keys(payload).some((key) => !allowedFields.has(key))) return sendJson(res, 400, { error: 'Only the requested enquiry details are accepted.' });
-    if (name.length > 120 || email.length > 254 || message.length > 3000) return sendJson(res, 400, { error: 'One or more fields are too long.' });
-    if (!name || !emailOk || !message || !consent) return sendJson(res, 400, { error: 'Check your name, email, message and consent, then try again.' });
+    if (payload.companySite) return sendJson(res, 400, { error: 'The enquiry could not be accepted.' });
+    if (name.length > 120 || email.length > 254 || phone.length > 40 || businessName.length > 160 || website.length > 300 || businessDetails.length > 2000 || message.length > 3000) return sendJson(res, 400, { error: 'One or more fields are too long.' });
+    if (!name || !emailOk || !phoneOk || !businessName || !websiteOk || !Object.hasOwn(SERVICE_LABELS, service) || !businessDetails || !message || !consent) return sendJson(res, 400, { error: 'Check your contact details, business information, service selection and consent, then try again.' });
 
     try {
       ensurePrivateDirectory();
       removeExpiredEnquiries();
-      const record = { name, email, message, consentedAt: new Date().toISOString(), receivedAt: new Date().toISOString() };
+      const receivedAt = new Date().toISOString();
+      const record = { name, phone, email, businessName, website, service, businessDetails, message, consentedAt: receivedAt, receivedAt };
       fs.appendFileSync(ENQUIRIES_FILE, `${JSON.stringify(record)}\n`, { encoding: 'utf8', mode: 0o600 });
       try { fs.chmodSync(ENQUIRIES_FILE, 0o600); } catch { /* Best effort on filesystems without POSIX modes. */ }
-      return sendJson(res, 201, { received: true });
+      Promise.all([sendEnquiryEmail(record), sendEnquiryWhatsApp(record)]).then(([emailDelivery, whatsappDelivery]) => {
+        const whatsappUrl = new URL(`https://wa.me/${WHATSAPP_RECIPIENT}`);
+        whatsappUrl.searchParams.set('text', enquirySummary(record));
+        sendJson(res, 201, { received: true, delivery: { email: emailDelivery, whatsapp: whatsappDelivery }, whatsappUrl: whatsappUrl.toString() });
+      });
     } catch (error) {
       console.error('Enquiry could not be stored:', error.message);
       return sendJson(res, 500, { error: 'The enquiry could not be saved. Please email the studio.' });
