@@ -2,6 +2,8 @@
 
 Responsive marketing site for The Brand Marinade. The project pages are clearly marked as illustrative concepts until approved client work is supplied. Project photography remains blank until the final images are supplied.
 
+The site is a static, self-contained HTML/CSS frontend served by an Express 5 application. Keeping this frontend avoids a costly framework rewrite while Express provides the backend routes for enquiry handling, provider delivery and analytics. `libphonenumber-js` supplies international phone validation and country calling-code options.
+
 ## Build and preview
 
 ```sh
@@ -13,7 +15,7 @@ The build writes the static frontend to `dist/`. Run `npm run dev` and open `htt
 
 ## Enquiries and privacy controls
 
-- The enquiry form collects name, phone, email, business name, selected service, business details and a message; a website is optional. It does not collect or store an ID. Consent is required to use the details to respond.
+- The enquiry form collects name, phone, email, business name, selected service, business details and a message; a website is optional. Visitors choose a country/region calling code. The server parses and validates the number using libphonenumber-js and stores it in E.164 format. It does not collect or store an ID. Consent is required to use the details to respond.
 - The server checks same-origin requests, content type, allowed fields, input lengths, phone/email/URL formats, consent, a honeypot field, body size and per-address rate limits.
 - Enquiries are stored in `.private-data/enquiries.jsonl`, outside `dist/`, with restrictive file permissions where supported. The application removes entries older than 90 days at startup and before each new enquiry. This folder is ignored by Git.
 - Email delivery uses the Resend HTTP API. Set `RESEND_API_KEY` and `ENQUIRY_FROM_EMAIL`; verify that sender address/domain with Resend. Messages go to `ENQUIRY_TO_EMAIL`, which defaults to `hello@thebrandmarinade.com`.
@@ -23,7 +25,7 @@ The build writes the static frontend to `dist/`. Run `npm run dev` and open `htt
 - Analytics is optional and off until a visitor allows it. The first-party backend stores only daily counts by page category in memory; counts reset when the server restarts. To read the summary, set `ANALYTICS_ADMIN_TOKEN` before starting and send it as a Bearer token to `/api/analytics/summary`.
 - The cookie choice is stored in browser local storage. Google Fonts is a third-party font request; there are no analytics vendors, advertising pixels, social feeds, maps or video embeds in the current site.
 - The policy pages describe this implementation. When provider delivery is enabled, Resend and Meta process the enquiry details to deliver email and WhatsApp notifications. Review the policies against the studio's actual hosting, provider settings and legal obligations before publishing.
-- The local server binds to `127.0.0.1` by default. Production should run behind HTTPS and a maintained reverse proxy, set `PUBLIC_ORIGIN=https://your-domain`, and use protected persistent enquiry storage with equivalent security headers.
+- The local server binds to `127.0.0.1` by default. Production should run behind HTTPS and a maintained reverse proxy, set `PUBLIC_ORIGIN=https://your-domain`, and set `TRUST_PROXY_HOPS` to the exact proxy-hop count (never trust all forwarded headers). Use protected persistent enquiry storage with equivalent security headers.
 
 ## Frontend files
 

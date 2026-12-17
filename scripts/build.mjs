@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
 
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -45,6 +47,26 @@ function safeEmail(value) {
 function safeExternalUrl(value) {
   const url = safeUrl(value);
   return /^https:\/\//i.test(url) ? url : '';
+}
+
+function internalHref(value, assetPrefix = '') {
+  const url = safeUrl(value, { allowMailto: true });
+  if (!url.startsWith('/') || url.startsWith('//')) return url || '#';
+  const parsed = new URL(url, 'https://brand-marinade.invalid');
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  const pathPart = parsed.pathname.endsWith('.html')
+    ? segments.join('/')
+    : `${segments.length ? `${segments.join('/')}/` : ''}index.html`;
+  return `${assetPrefix}${pathPart}${parsed.search}${parsed.hash}`;
+}
+
+function phoneCountryOptions() {
+  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  return getCountries()
+    .map((country) => ({ country, name: names.of(country) || country, callingCode: getCountryCallingCode(country) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(({ country, name, callingCode }) => `<option value="${country}">${escapeHtml(name)} (+${callingCode})</option>`)
+    .join('\n');
 }
 
 function previewAssetUrl(value, assetPrefix = '') {
@@ -266,18 +288,18 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
     const activeClass = isCurrent ? ' is-active' : '';
-    return `<li><a class="site-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(safeUrl(item.href) || '/')}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+    return `<li><a class="site-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(internalHref(item.href, assetPrefix))}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n');
 
   const mobileNavLinks = site.nav.map((item) => {
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
     const activeClass = isCurrent ? ' is-active' : '';
-    return `<li><a class="mobile-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(safeUrl(item.href) || '/')}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+    return `<li><a class="mobile-nav__link${activeClass}" data-nav-key="${escapeHtml(item.key)}" href="${escapeHtml(internalHref(item.href, assetPrefix))}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n');
 
   const footerLinks = site.nav.map((item) =>
-    `<li><a class="site-footer__link" href="${escapeHtml(safeUrl(item.href) || '/')}">${escapeHtml(item.label)}</a></li>`
+    `<li><a class="site-footer__link" href="${escapeHtml(internalHref(item.href, assetPrefix))}">${escapeHtml(item.label)}</a></li>`
   ).join('\n');
 
   return `<!DOCTYPE html>
@@ -299,7 +321,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
 
   <header class="site-nav">
     <div class="container site-nav__inner">
-      <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
+      <a class="brand-logo" href="${escapeHtml(internalHref('/', assetPrefix))}" aria-label="${escapeHtml(site.studioName)} home">
         <img src="${escapeHtml(logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
       </a>
       <nav aria-label="Primary navigation">
@@ -335,7 +357,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
   <footer class="site-footer">
     <div class="container">
       <div class="site-footer__top">
-        <a class="brand-logo" href="/" aria-label="${escapeHtml(site.studioName)} home">
+        <a class="brand-logo" href="${escapeHtml(internalHref('/', assetPrefix))}" aria-label="${escapeHtml(site.studioName)} home">
           <img src="${escapeHtml(logoPath)}" alt="${escapeHtml(site.logoAlt)}" width="972" height="429" />
         </a>
         <nav aria-label="Footer navigation">
@@ -347,9 +369,9 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
       <div class="site-footer__bottom">
         <p class="site-footer__legal">${escapeHtml(site.copyright)}</p>
         <nav class="legal-nav" aria-label="Legal and privacy">
-          <a href="${assetPrefix}privacy-policy/">Privacy policy</a>
-          <a href="${assetPrefix}terms-and-conditions/">Terms and conditions</a>
-          <a href="${assetPrefix}cookie-policy/">Cookie policy</a>
+          <a href="${escapeHtml(internalHref('/privacy-policy/', assetPrefix))}">Privacy policy</a>
+          <a href="${escapeHtml(internalHref('/terms-and-conditions/', assetPrefix))}">Terms and conditions</a>
+          <a href="${escapeHtml(internalHref('/cookie-policy/', assetPrefix))}">Cookie policy</a>
           <button type="button" data-cookie-settings>Cookie settings</button>
         </nav>
       </div>
@@ -374,7 +396,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
   <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
     <div class="cookie-banner__copy">
       <h2 id="cookie-heading">Your privacy choices</h2>
-      <p id="cookie-description">Necessary storage remembers this choice. Optional, first-party analytics counts page visits only if you allow it. <a href="${assetPrefix}cookie-policy/">Cookie details</a></p>
+      <p id="cookie-description">Necessary storage remembers this choice. Optional, first-party analytics counts page visits only if you allow it. <a href="${escapeHtml(internalHref('/cookie-policy/', assetPrefix))}">Cookie details</a></p>
       <p class="cookie-banner__status" data-cookie-status role="status" aria-live="polite"></p>
     </div>
     <div class="cookie-banner__actions">
@@ -410,7 +432,7 @@ function buildHomePage(site, tagsList, projects) {
             <h1 id="hero-heading">Brand identity for companies outgrowing their look.</h1>
             <p class="lead">Strategy, name, identity, and the guidelines that keep it consistent long after launch. One studio, start to finish.</p>
             <div class="btn-group">
-              <a class="btn btn--primary" href="/projects/">See the work</a>
+              <a class="btn btn--primary" href="${escapeHtml(internalHref('/projects/', './'))}">See the work</a>
             </div>
           </div>
         </div>
@@ -424,7 +446,7 @@ function buildHomePage(site, tagsList, projects) {
               <h1 id="hero-heading">Brand identity for companies outgrowing their look.</h1>
               <p class="lead">Strategy, name, identity, and the guidelines that keep it consistent long after launch. One studio, start to finish.</p>
               <div class="btn-group">
-                <a class="btn btn--primary" href="/projects/">See the work</a>
+                <a class="btn btn--primary" href="${escapeHtml(internalHref('/projects/', './'))}">See the work</a>
               </div>
             </div>
             <div class="hero__brand-mark">
@@ -436,7 +458,7 @@ function buildHomePage(site, tagsList, projects) {
     `;
 
   const featuredCardsHtml = selectedProjects.map((project) => `
-    <a class="featured-card" href="/project/${escapeHtml(project.slug)}/">
+    <a class="featured-card" href="${escapeHtml(internalHref(`/project/${project.slug}/`, './'))}">
       ${renderMedia({
         src: project.featuredImage,
         alt: project.featuredImageAlt,
@@ -504,7 +526,7 @@ function buildHomePage(site, tagsList, projects) {
           ${featuredCardsHtml}
         </div>
         <div class="btn-group">
-          <a class="btn btn--primary" href="/projects/">See more work</a>
+          <a class="btn btn--primary" href="${escapeHtml(internalHref('/projects/', './'))}">See more work</a>
         </div>
       </div>
     </section>
@@ -595,8 +617,15 @@ function buildHomePage(site, tagsList, projects) {
               </div>
               <div class="field">
                 <label for="contact-phone">Phone number <span class="required-note">Required</span></label>
-                <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98…" aria-describedby="contact-phone-help contact-phone-error" aria-required="true" required />
-                <span class="field__help" id="contact-phone-help">Include your country code if you are outside India.</span>
+                <div class="phone-input-group">
+                  <select id="contact-phone-country" name="phoneCountry" autocomplete="country" aria-label="Country or region calling code" aria-describedby="contact-phone-help contact-phone-country-error" aria-required="true" required>
+                    <option value="">Country code</option>
+                    ${phoneCountryOptions()}
+                  </select>
+                  <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Your phone number" aria-describedby="contact-phone-help contact-phone-error" aria-required="true" required />
+                </div>
+                <span class="field__help" id="contact-phone-help">Choose your country code. We’ll check that the number is valid for that region.</span>
+                <span class="field__error" id="contact-phone-country-error" data-error-for="contact-phone-country" aria-live="polite"></span>
                 <span class="field__error" id="contact-phone-error" data-error-for="contact-phone" aria-live="polite"></span>
               </div>
               <div class="field">
@@ -645,7 +674,7 @@ function buildHomePage(site, tagsList, projects) {
                 <input id="contact-consent" name="consent" type="checkbox" value="yes" required aria-describedby="contact-consent-help contact-consent-error" />
                 <div>
                   <label for="contact-consent">Use these details to respond to my enquiry</label>
-                  <p id="contact-consent-help">We’ll use your contact and business details to respond by email, phone or WhatsApp. They won’t be added to a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
+                  <p id="contact-consent-help">We’ll use your contact and business details to respond by email, phone or WhatsApp. They won’t be added to a mailing list. See the <a href="${escapeHtml(internalHref('/privacy-policy/', './'))}">privacy notice</a>.</p>
                   <span class="field__error" id="contact-consent-error" data-error-for="contact-consent" aria-live="polite"></span>
                 </div>
               </div>
@@ -698,7 +727,7 @@ function buildLegalPage(site, title, description, content, assetPrefix = '../') 
 
 function renderArchiveCards(projects, assetPrefix = '') {
   return projects.map((project) => `
-    <a class="archive-card" data-service-ids="${escapeHtml(project.serviceTags.map((tag) => tag.id).join(' '))}" href="/project/${escapeHtml(project.slug)}/">
+    <a class="archive-card" data-service-ids="${escapeHtml(project.serviceTags.map((tag) => tag.id).join(' '))}" href="${escapeHtml(internalHref(`/project/${project.slug}/`, assetPrefix))}">
       ${renderMedia({
         src: project.featuredImage,
         alt: project.featuredImageAlt,
@@ -760,8 +789,8 @@ function buildProjectsPage(site, projects, tagsList) {
           <h2>Explore the complete concept archive.</h2>
           <p class="lead">Browse the studies, or get in touch to discuss an identity project of your own.</p>
           <div class="btn-group">
-            <a class="btn btn--primary" href="/projects/all-projects/">See all projects</a>
-            <a class="btn btn--secondary" href="mailto:${escapeHtml(site.email)}">Discuss a project</a>
+            <a class="btn btn--primary" href="${escapeHtml(internalHref('/projects/all-projects/', '../'))}">See all projects</a>
+            <a class="btn btn--secondary" href="${escapeHtml(internalHref('/#contact', '../'))}">Start an enquiry</a>
           </div>
         </div>
       </div>
@@ -783,7 +812,7 @@ function buildProjectsPage(site, projects, tagsList) {
           <div>
             <h2 id="deck-heading">Have an identity project in mind?</h2>
             <p class="lead">Tell us what your business is working through and we can start with a conversation.</p>
-            <a class="btn btn--primary" href="mailto:${escapeHtml(site.email)}">Email the studio</a>
+            <a class="btn btn--primary" href="${escapeHtml(internalHref('/#contact', '../'))}">Start an enquiry</a>
           </div>
         </div>
       </div>
@@ -847,13 +876,13 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
     ? `
       <nav class="project-pager" aria-label="Project navigation">
         ${prevProject ? `
-          <a class="project-pager__link" href="/project/${escapeHtml(prevProject.slug)}/">
+          <a class="project-pager__link" href="${escapeHtml(internalHref(`/project/${prevProject.slug}/`, '../../'))}">
             <span class="project-pager__eyebrow">Previous project</span>
             <span class="project-pager__title">${escapeHtml(prevProject.name)}</span>
           </a>
         ` : ''}
         ${nextProject ? `
-          <a class="project-pager__link project-pager__link--next" href="/project/${escapeHtml(nextProject.slug)}/">
+          <a class="project-pager__link project-pager__link--next" href="${escapeHtml(internalHref(`/project/${nextProject.slug}/`, '../../'))}">
             <span class="project-pager__eyebrow">Next project</span>
             <span class="project-pager__title">${escapeHtml(nextProject.name)}</span>
           </a>
@@ -866,7 +895,7 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
     <!-- 1. Project Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="project-heading">
       <div class="container">
-        <a class="back-link" href="/projects/">
+        <a class="back-link" href="${escapeHtml(internalHref('/projects/', '../../'))}">
           <span class="material-symbols-sharp" aria-hidden="true">arrow_back</span>
           <span>All projects</span>
         </a>
@@ -914,6 +943,10 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
           ${project.bodyHtml}
         </article>
         ${pagerHtml}
+        <div class="project-enquiry-cta">
+          <p>Have a similar brand challenge? Tell us what your business needs.</p>
+          <a class="btn btn--primary" href="${escapeHtml(internalHref('/#contact', '../../'))}">Start an enquiry</a>
+        </div>
       </div>
     </section>
   `;
@@ -995,4 +1028,4 @@ export function build() {
   console.log(`Built ${projects.length + 6} HTML pages into dist/ (${projects.length} illustrative concepts).`);
 }
 
-build();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) build();

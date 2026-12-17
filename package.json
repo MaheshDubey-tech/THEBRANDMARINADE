@@ -3,10 +3,17 @@
   "version": "1.0.0",
   "description": "Marketing website, concept archive, privacy pages, and local enquiry backend for The Brand Marinade.",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/dev.mjs",
     "start": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "libphonenumber-js": "^1.13.19"
   }
 }

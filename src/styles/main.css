@@ -840,6 +840,16 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   line-height: 1.45;
 }
 
+.phone-input-group {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.phone-input-group select,
+.phone-input-group input { min-width: 0; }
+
 .field input,
 .field textarea,
 .field select {
@@ -1275,6 +1285,18 @@ a.btn[download]:hover::after { transform: translateY(2px); }
 .project-pager__link:hover .project-pager__title {
   color: var(--color-burgundy);
 }
+
+.project-enquiry-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-light);
+}
+.project-enquiry-cta p { margin: 0; color: var(--color-charcoal); }
 
 /* ==========================================================================
    Footer (Rich Burgundy)
