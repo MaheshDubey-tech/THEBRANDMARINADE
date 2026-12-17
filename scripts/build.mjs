@@ -52,6 +52,26 @@ function previewAssetUrl(value, assetPrefix = '') {
   return url.startsWith('/') && assetPrefix ? `${assetPrefix}${url.slice(1)}` : url;
 }
 
+function inlineLocalImage(value) {
+  const url = safeUrl(value);
+  if (!url.startsWith('/') || url.startsWith('//')) return '';
+  const imagePath = path.resolve(PUBLIC_DIR, `.${url}`);
+  const relative = path.relative(PUBLIC_DIR, imagePath);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || !fs.existsSync(imagePath)) return '';
+  const mime = ({ '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' })[path.extname(imagePath).toLowerCase()];
+  if (!mime || !fs.statSync(imagePath).isFile()) return '';
+  return `data:${mime};base64,${fs.readFileSync(imagePath).toString('base64')}`;
+}
+
+function standaloneStyles() {
+  const tokens = fs.readFileSync(path.join(SRC_DIR, 'styles', 'tokens.css'), 'utf8');
+  const base = fs.readFileSync(path.join(SRC_DIR, 'styles', 'base.css'), 'utf8');
+  const main = fs.readFileSync(path.join(SRC_DIR, 'styles', 'main.css'), 'utf8')
+    .replace(/^@import\s+url\(['"]\.\/tokens\.css['"]\);\s*/m, '')
+    .replace(/^@import\s+url\(['"]\.\/base\.css['"]\);\s*/m, '');
+  return `${tokens}\n${base}\n${main}`;
+}
+
 function slugify(str) {
   return String(str)
     .toLowerCase()
@@ -241,7 +261,7 @@ function renderTagList(tags, variant = 'dark') {
 }
 
 function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetPrefix = '' }) {
-  const logoPath = previewAssetUrl(site.logoPath, assetPrefix) || `${assetPrefix}images/brand-marinade-logo.png`;
+  const logoPath = inlineLocalImage(site.logoPath) || previewAssetUrl(site.logoPath, assetPrefix) || `${assetPrefix}images/brand-marinade-logo.png`;
   const navLinks = site.nav.map((item) => {
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
@@ -272,8 +292,7 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetP
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,300,0,0" />
-  <link rel="stylesheet" href="${assetPrefix}styles/tokens.css" />
-  <link rel="stylesheet" href="${assetPrefix}styles/main.css" />
+  <style>${standaloneStyles()}</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -364,7 +383,7 @@ function buildHomePage(site, tagsList, projects) {
   const selectedProjects = featured.length === 4 ? featured : projects.slice(0, 4);
 
   const heroPhoto = previewAssetUrl(site.images.hero, './');
-  const heroMonogram = previewAssetUrl(site.heroMonogram, './');
+  const heroMonogram = inlineLocalImage(site.heroMonogram) || previewAssetUrl(site.heroMonogram, './');
   const hasHeroPhoto = Boolean(heroPhoto);
   const heroSectionHtml = hasHeroPhoto
     ? `

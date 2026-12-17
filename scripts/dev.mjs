@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { build } from './build.mjs';
 
 const ROOT = process.cwd();
@@ -17,6 +17,7 @@ const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const enquiriesByAddress = new Map();
 const analyticsByDay = new Map();
 const analyticsRate = { start: Date.now(), count: 0 };
+let inlineStyleHash = '';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,7 +37,7 @@ function securityHeaders(res) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests");
+  res.setHeader('Content-Security-Policy', `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'sha256-${inlineStyleHash}'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests`);
 }
 
 function sendJson(res, status, payload) {
@@ -224,13 +225,21 @@ function serveStatic(req, res, pathname) {
   fs.createReadStream(resolved).pipe(res);
 }
 
+function buildSite() {
+  build();
+  const html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+  const inlineStyle = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+  if (!inlineStyle) throw new Error('Generated homepage is missing its inline stylesheet.');
+  inlineStyleHash = createHash('sha256').update(inlineStyle).digest('base64');
+}
+
 ensurePrivateDirectory();
 removeExpiredEnquiries();
 if (PUBLIC_ORIGIN) {
   const parsedOrigin = new URL(PUBLIC_ORIGIN);
   if (!['http:', 'https:'].includes(parsedOrigin.protocol) || parsedOrigin.origin !== PUBLIC_ORIGIN) throw new Error('PUBLIC_ORIGIN must be a bare HTTP(S) origin.');
 }
-build();
+buildSite();
 
 // Watch source folders and rebuild the static frontend during local development.
 let rebuildTimer = null;
@@ -240,7 +249,7 @@ for (const dir of ['content', 'src', 'public']) {
     fs.watch(full, { recursive: true }, () => {
       clearTimeout(rebuildTimer);
       rebuildTimer = setTimeout(() => {
-        try { build(); } catch (error) { console.error('Rebuild error:', error.message); }
+        try { buildSite(); } catch (error) { console.error('Rebuild error:', error.message); }
       }, 150);
     });
   }
