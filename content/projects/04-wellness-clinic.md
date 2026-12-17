@@ -1,9 +1,9 @@
 ---
 order: 4
 featuredOnHome: true
-name: Wellness clinic: brand system and rollout
+name: One identity for Halcyon Clinical
 slug: wellness-clinic-brand-system-and-rollout
-description: A multi-disciplinary physiotherapy and recovery practice unified four disparate clinical rooms under one calm, legible brand system.
+description: After bringing two practices together, Halcyon needed one clear identity for its physiotherapy and recovery services. We carried it through reception signage, booking templates and patient materials.
 featuredImage: ""
 featuredImageAlt: Minimalist clinic reception room with sculpted stone desk, deep fluted timber wall and warm brass light.
 serviceTags:
@@ -16,18 +16,18 @@ externalLink: ""
 
 ## The brief
 
-After acquiring two neighbouring practices, Halcyon operated with three legacy logos, mixed appointment forms, and signage that confused first-time patients. Clinical standards were exceptional, yet reception felt fragmented.
+After acquiring two neighbouring practices, Halcyon was working with three logos, different appointment forms and signs that left first-time patients unsure where to go. The clinical work was strong; the identity across the clinics had not caught up.
 
-Management needed a clear architectural brand hierarchy that brought physiotherapy, sports diagnostics, and recovery services under one roof without sounding like a luxury spa.
+The team needed to bring physiotherapy, sports diagnostics and recovery under one identity, while keeping the language clear and clinical rather than spa-like.
 
-## Strategy and direction
+## Finding the direction
 
-We shadowed front-desk coordinators and spoke with returning patients to map every touchpoint from online booking to post-session exercise plans. The core positioning moved away from soft wellness platitudes toward clinical precision and quiet hospitality.
+We followed the patient journey from online booking to post-visit exercise plans, and spoke with reception staff and returning patients. The aim was to make services easier to understand and the clinic easier to navigate, while keeping the experience warm and welcoming.
 
-## Visual system and rollout
+## Bringing it into the clinic
 
-We designed the full signage wayfinding standard, patient intake stationery, digital booking templates, and practitioner coat badges. Every internal team member received a concise twenty-page operational handbook before launch day.
+We created a shared service structure and wayfinding system, then carried it into patient forms, booking templates and practitioner coat badges. The team received a short handbook before launch.
 
-- Unified clinic positioning and service architecture across four disciplines
-- Interior room numbering, reception plaques, and frosted glass graphics
-- Patient onboarding folders, exercise prescription templates, and digital UI kit
+- One service structure across four areas of care
+- Room numbers, reception plaques and frosted-glass graphics
+- Patient folders, exercise plans and booking templates
