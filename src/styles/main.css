@@ -388,6 +388,23 @@ a.btn[download]:hover::after { transform: translateY(2px); }
   display: flex;
   align-items: center;
   overflow: hidden;
+  --hero-scroll: 0;
+}
+
+@media (min-width: 1024px) {
+  .hero__surface {
+    clip-path: inset(
+      calc(var(--hero-scroll) * 18px)
+      calc(var(--hero-scroll) * 36px)
+      calc(var(--hero-scroll) * 18px)
+      calc(var(--hero-scroll) * 36px)
+      round calc(var(--hero-scroll) * 14px)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__surface { clip-path: none !important; }
 }
 
 .hero__backdrop {

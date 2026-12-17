@@ -1,4 +1,23 @@
 (() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroSurface = document.querySelector('[data-hero-surface]');
+  if (heroSurface && !reduceMotion) {
+    let heroFrame = 0;
+    const updateHeroScroll = () => {
+      heroFrame = 0;
+      const progress = window.innerWidth < 1024
+        ? 0
+        : Math.max(0, Math.min(1, window.scrollY / 360));
+      heroSurface.style.setProperty('--hero-scroll', progress.toFixed(3));
+    };
+    const queueHeroUpdate = () => {
+      if (!heroFrame) heroFrame = window.requestAnimationFrame(updateHeroScroll);
+    };
+    window.addEventListener('scroll', queueHeroUpdate, { passive: true });
+    window.addEventListener('resize', queueHeroUpdate, { passive: true });
+    updateHeroScroll();
+  }
+
   const navToggle = document.querySelector('[data-nav-toggle]');
   const mobileNav = document.querySelector('[data-mobile-nav]');
   if (navToggle && mobileNav) {
