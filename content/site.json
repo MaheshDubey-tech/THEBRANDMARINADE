@@ -3,6 +3,8 @@
   "email": "hello@thebrandmarinade.com",
   "location": "Mumbai, India. Visits by appointment.",
   "copyright": "The Brand Marinade. All rights reserved.",
+  "heroMonogram": "/images/brand-marinade-monogram.jpeg",
+  "heroMonogramAlt": "The Brand Marinade BM monogram",
   "logoPath": "/images/brand-marinade-logo.png",
   "logoAlt": "The Brand Marinade",
   "nav": [

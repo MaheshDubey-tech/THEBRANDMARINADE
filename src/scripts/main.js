@@ -161,7 +161,7 @@
       try {
         const response = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
-        setStatus('Thank you. We will come back to you within two working days.', 'success');
+        setStatus('Thanks. We’ll reply within two working days.', 'success');
         form.reset();
         touched.clear();
         fields.forEach((input) => setError(input));
