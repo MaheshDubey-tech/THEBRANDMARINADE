@@ -115,7 +115,7 @@
   --z-toast: 500;
   --z-tooltip: 600;
   --radius-card: 0;
-  --radius-control: 0;
+  --radius-control: 8px;
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.035em;

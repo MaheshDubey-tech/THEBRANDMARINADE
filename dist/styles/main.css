@@ -134,7 +134,7 @@ h3, .h3 {
   margin: 0;
 }
 
-/* Buttons (Sharp Corners, No Pills, No Shadows) */
+/* Buttons */
 .btn-group {
   display: flex;
   flex-wrap: wrap;
@@ -147,19 +147,32 @@ h3, .h3 {
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  padding: 0.875rem 1.75rem;
-  border-radius: 0;
-  font-size: 0.875rem;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   line-height: 1.2;
   cursor: pointer;
   border: 1px solid transparent;
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
+
+a.btn::after {
+  content: '→';
+  display: inline-block;
+  margin-left: var(--space-3xs);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+a.btn[download]::after { content: '↓'; }
+a.btn:hover::after { transform: translateX(2px); }
+a.btn[download]:hover::after { transform: translateY(2px); }
 
 .btn--primary {
   background-color: var(--color-gold);
@@ -186,6 +199,8 @@ h3, .h3 {
 
 .btn:active { transform: translateY(1px); }
 .btn:disabled { background: var(--color-charcoal); border-color: var(--color-charcoal); color: var(--color-white); cursor: not-allowed; }
+.btn--primary:focus-visible { outline-color: var(--color-obsidian); }
+.btn--secondary:focus-visible { outline-color: var(--color-burgundy); }
 
 .scheme-obsidian .btn--secondary,
 .scheme-burgundy .btn--secondary {
@@ -198,6 +213,9 @@ h3, .h3 {
   background-color: var(--color-gold);
   color: var(--color-obsidian);
 }
+
+.scheme-obsidian .btn--secondary:focus-visible,
+.scheme-burgundy .btn--secondary:focus-visible { outline-color: var(--color-gold); }
 
 /* ==========================================================================
    Fixed Navigation (Rich Burgundy)
