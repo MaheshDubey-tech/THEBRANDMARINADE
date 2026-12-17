@@ -1,35 +1,21 @@
 ---
 order: 1
 featuredOnHome: true
-name: Coffee roaster: identity and packaging
+name: Concept: Coffee identity and packaging
 slug: coffee-roaster-identity-and-packaging
-description: A specialty roaster trading on commodity cues rebuilt its range around origin and gained a shelf presence that holds from across the room.
+description: A concept exploring how origin, roast and format could create a clear identity across a specialty coffee range.
 featuredImage: ""
 featuredImageAlt: Three matte coffee bags in obsidian, white and antique gold arranged beside roasted beans on travertine stone.
 serviceTags:
   - brand-strategy
   - visual-identity
-client: Kaveri Estate Roasters
-completionDate: 2025-10
 externalLink: ""
 ---
 
-## The brief
+## Concept direction
 
-Kaveri Estate had expanded from a single cafe bar into wholesale supply for forty hospitality accounts across three cities. Their existing bags relied on kraft stickers and hand-stamped lot numbers, which faded under bar lighting and collapsed three distinct roast tiers into one look.
+This is an illustrative design study for specialty coffee. It is not commissioned client work and does not describe a completed engagement or measured business result.
 
-They came to us before signing a packaging print contract for twenty thousand bags. They needed a positioning system that separated single-estate seasonal lots from everyday espresso blends without turning every restock into a custom print run.
+## Areas explored
 
-## Strategy and direction
-
-We interviewed six head baristas and twelve wholesale buyers. Buyers cared about roast stability, brew yield, and clear origin provenance rather than tasting-note poetry. We cut the range from eleven fragmented SKUs to three structural tiers.
-
-Each tier received a permanent bag stock in obsidian, pure white, or matte warm stone, paired with a single replaceable front card printed in-house. Origin data stayed clear and scannable while the primary shelf silhouette stayed unmistakable.
-
-## Visual system and rollout
-
-The packaging architecture pairs sharp rectangular label geometry with thin antique brass framing lines and rigid typographic hierarchy. Wholesale cartons, tasting cards, and cafe menu boards use the exact same grid rules.
-
-- Three-tier packaging architecture across 250g, 1kg, and 5kg bags
-- Modular origin sticker templates built for two-colour thermal overprinting
-- Complete print production specifications and supplier press-check sheets
+The concept considers positioning, visual identity and practical applications for the category. The specific direction and deliverables for a real project would be shaped with the client after research and discussion.

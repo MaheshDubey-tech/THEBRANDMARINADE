@@ -1,33 +1,21 @@
 ---
 order: 11
 featuredOnHome: false
-name: Small hotel: identity and wayfinding
+name: Concept: Identity and wayfinding for a hotel
 slug: small-hotel-identity-and-wayfinding
-description: A twenty-four-room coastal townhouse hotel replaced inconsistent signage and keycards with quiet architectural brass wayfinding.
+description: A concept for a small hotel, carrying a shared visual language through guest communications, signage and printed materials.
 featuredImage: ""
 featuredImageAlt: Hotel reception corridor with fluted walnut panelling, pale stone counter and brushed brass architectural light.
 serviceTags:
   - naming-and-verbal-identity
   - guidelines-and-rollout
-client: The Marin House
-completionDate: 2024-01
 externalLink: ""
 ---
 
-## The brief
+## Concept direction
 
-Following an architectural restoration, The Marin House needed everything from room naming and street plaques to breakfast stationery and pre-arrival emails ready twelve weeks before opening day.
+This is an illustrative design study for a small hotel. It is not commissioned client work and does not describe a completed engagement or measured business result.
 
-The proprietors wanted zero resort clichés—no anchors, no script monograms, and no plastic door hangers.
+## Areas explored
 
-## Strategy and direction
-
-We grounded the verbal identity in the building's coastal stone and timber proportions. Guest notes, local area guides, and concierge cards read like clear conversation from a thoughtful host.
-
-## Visual system and rollout
-
-Engraved antique brass room plaques, uncoated bone keycard sleeves, and custom dining room menus all align to one compact hardware and print specification maintained directly by the general manager.
-
-- Property verbal tone, room naming, and guest communication suite
-- Solid brushed brass interior and exterior signage fabrication drawings
-- In-room print stationery, key wallets, and dining room collateral kit
+The concept considers positioning, visual identity and practical applications for the category. The specific direction and deliverables for a real project would be shaped with the client after research and discussion.

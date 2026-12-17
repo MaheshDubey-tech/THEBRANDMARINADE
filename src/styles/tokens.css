@@ -24,7 +24,7 @@
   --color-placeholder-burgundy-border: rgba(196, 150, 75, 0.35);
   --color-muted-on-dark: rgba(255, 255, 255, 0.80);
   --color-muted-on-dark-strong: rgba(255, 255, 255, 0.78);
-  --color-placeholder: rgba(255, 255, 255, 0.45);
+  --color-placeholder: rgba(255, 255, 255, 0.68);
   --color-nav-active: #D4A75C;
   --color-field-border: rgba(255, 255, 255, 0.32);
   --color-overlay-strong: rgba(74, 18, 28, 0.94);
@@ -47,7 +47,7 @@
   --color-rule: var(--color-border-light);
   --color-accent: var(--color-gold);
   --color-accent-ink: var(--color-obsidian);
-  --color-focus: var(--color-gold);
+  --color-focus: var(--color-burgundy);
 
   --text-on-light: var(--color-obsidian);
   --text-muted-on-light: var(--color-charcoal);

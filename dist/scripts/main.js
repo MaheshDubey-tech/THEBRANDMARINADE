@@ -93,11 +93,67 @@
     updateFilter();
   });
 
+  const consentKey = 'brand-marinade-privacy-choice-v1';
+  const cookieBanner = document.querySelector('[data-cookie-banner]');
+  const cookieStatus = document.querySelector('[data-cookie-status]');
+  const cookieSettings = document.querySelector('[data-cookie-settings]');
+  const cookieAccept = document.querySelector('[data-cookie-accept]');
+  const cookieNecessary = document.querySelector('[data-cookie-necessary]');
+  const readConsent = () => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(consentKey) || 'null');
+      return saved && saved.necessary === true && typeof saved.analytics === 'boolean' ? saved : null;
+    } catch { return null; }
+  };
+
+  const sendPageView = () => {
+    const page = location.pathname === '/' ? 'home'
+      : /^\/projects\/?$/.test(location.pathname) ? 'projects'
+        : /^\/projects\/all-projects\/?$/.test(location.pathname) ? 'all-projects'
+          : /^\/project\/[^/]+\/?$/.test(location.pathname) ? 'project'
+            : null;
+    if (page) {
+      fetch('/api/analytics/pageview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Analytics-Consent': 'granted' },
+        body: JSON.stringify({ page }),
+        credentials: 'same-origin',
+        mode: 'same-origin',
+        keepalive: true
+      }).catch(() => {});
+    }
+  };
+
+  const setConsent = (analytics) => {
+    try {
+      window.localStorage.setItem(consentKey, JSON.stringify({ necessary: true, analytics, updatedAt: new Date().toISOString() }));
+      if (cookieBanner) cookieBanner.hidden = true;
+      if (cookieStatus) cookieStatus.textContent = '';
+      if (analytics) sendPageView();
+    } catch {
+      if (cookieStatus) cookieStatus.textContent = 'Your browser could not save this choice. Optional analytics will stay off.';
+      if (cookieBanner) cookieBanner.hidden = false;
+    }
+  };
+
+  if (cookieBanner) {
+    const savedConsent = readConsent();
+    if (!savedConsent) cookieBanner.hidden = false;
+    else if (savedConsent.analytics) sendPageView();
+    cookieAccept?.addEventListener('click', () => setConsent(true));
+    cookieNecessary?.addEventListener('click', () => setConsent(false));
+    cookieSettings?.addEventListener('click', () => {
+      cookieBanner.hidden = false;
+      cookieAccept?.focus();
+    });
+  }
+
   const form = document.querySelector('[data-enquiry-form]');
   if (form) {
     const nameInput = form.querySelector('#contact-name');
     const emailInput = form.querySelector('#contact-email');
     const messageInput = form.querySelector('#contact-message');
+    const consentInput = form.querySelector('#contact-consent');
     const status = form.querySelector('[data-form-status]');
     const submitButton = form.querySelector('[type="submit"]');
     const fields = [nameInput, emailInput, messageInput].filter(Boolean);
@@ -115,6 +171,11 @@
     };
 
     const validateField = (input) => {
+      if (input.type === 'checkbox') {
+        const message = input.required && !input.checked ? 'Please agree so we can use these details to reply.' : '';
+        setError(input, message);
+        return !message;
+      }
       const value = input.value.trim();
       let message = '';
       if (!value && input.required) {
@@ -143,6 +204,10 @@
         if (status) status.hidden = true;
       });
     });
+    consentInput?.addEventListener('change', () => {
+      validateField(consentInput);
+      if (status) status.hidden = true;
+    });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -156,6 +221,11 @@
       const endpoint = (form.dataset.endpoint || '').trim();
       if (!endpoint) {
         setStatus(`Nothing was sent. Email ${form.dataset.contactEmail || 'the studio'} to send your enquiry.`, 'notice');
+        return;
+      }
+
+      if (consentInput && !validateField(consentInput)) {
+        consentInput.focus();
         return;
       }
 
@@ -182,16 +252,23 @@
       try {
         const response = await fetch(endpointUrl, {
           method: 'POST',
-          body: new FormData(form),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            message: messageInput.value.trim(),
+            consent: Boolean(consentInput?.checked)
+          }),
           credentials: 'same-origin',
           mode: 'same-origin',
           redirect: 'error'
         });
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
-        setStatus('Thanks. We’ll reply within two working days.', 'success');
+        setStatus('Your enquiry was received and saved. Thanks for reaching out.', 'success');
         form.reset();
         touched.clear();
         fields.forEach((input) => setError(input));
+        if (consentInput) setError(consentInput);
       } catch {
         setStatus('We could not send your enquiry. Try again or email the studio directly.', 'error');
       } finally {

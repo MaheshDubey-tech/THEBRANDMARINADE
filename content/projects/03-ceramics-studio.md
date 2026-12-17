@@ -1,33 +1,21 @@
 ---
 order: 3
 featuredOnHome: true
-name: Ceramics studio: visual identity
+name: Concept: Identity for a ceramics studio
 slug: ceramics-studio-visual-identity
-description: A working pottery moving from weekend studio sales to architectural commissions needed a mark and packaging system worthy of the clay.
+description: A concept for a working pottery, using the material and process of the objects to shape the visual identity and packaging.
 featuredImage: ""
 featuredImageAlt: Wheel-thrown matte bone and raw stoneware vessels lined along warm oak shelving in soft morning light.
 serviceTags:
   - visual-identity
   - guidelines-and-rollout
-client: Kiln & Loam Studio
-completionDate: 2025-06
 externalLink: ""
 ---
 
-## The brief
+## Concept direction
 
-Kiln & Loam spent six years building tableware for independent restaurants and interior architects. Their digital presence and shipping boxes looked improvised next to the discipline of the objects inside them.
+This is an illustrative design study for a ceramics studio. It is not commissioned client work and does not describe a completed engagement or measured business result.
 
-The studio wanted an identity that stepped back and let raw stoneware glazes lead, while giving every crate, care card, and trade catalogue an immediate sense of permanence.
+## Areas explored
 
-## Strategy and direction
-
-Rather than inventing an ornamental crest, we built the visual grammar around potter's kiln marks and rigid architectural framing. Every piece of printed collateral behaves like a quiet museum placard: exact dimensions, firing temperature, clay body, and finish.
-
-## Visual system and rollout
-
-We delivered a clean geometric wordmark designed to stamp crisply into wet clay at 12mm, alongside a web storefront system, trade lookbook templates, and kraft-free rigid shipping sleeves sealed with woven cloth tape.
-
-- Clay-stamp monogram engineered for wet stoneware compression
-- Trade lookbook, care instruction cards, and wholesale specification sheets
-- Custom-fitted carton packaging guidelines across four vessel sizes
+The concept considers positioning, visual identity and practical applications for the category. The specific direction and deliverables for a real project would be shaped with the client after research and discussion.

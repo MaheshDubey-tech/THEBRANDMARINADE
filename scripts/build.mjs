@@ -47,6 +47,11 @@ function safeExternalUrl(value) {
   return /^https:\/\//i.test(url) ? url : '';
 }
 
+function previewAssetUrl(value, assetPrefix = '') {
+  const url = safeUrl(value);
+  return url.startsWith('/') && assetPrefix ? `${assetPrefix}${url.slice(1)}` : url;
+}
+
 function slugify(str) {
   return String(str)
     .toLowerCase()
@@ -123,8 +128,8 @@ function stripQuotes(s) {
 
 function renderInlineMarkdown(text) {
   let out = escapeHtml(text);
-  out = out.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]+|#[^\s)]*)\)/g, (_, label, href) => {
-    const destination = safeUrl(href);
+  out = out.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]+|#[^\s)]*|mailto:[^\s)]+)\)/g, (_, label, href) => {
+    const destination = safeUrl(href, { allowMailto: true });
     return destination ? `<a href="${escapeHtml(destination)}">${label}</a>` : label;
   });
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -210,9 +215,9 @@ function loadSiteData() {
 // Shared View Partials
 // ---------------------------------------------------------------------------
 
-function renderMedia({ src, alt, aspect = '3x2', tone = 'light', fetchPriority = '' }) {
+function renderMedia({ src, alt, aspect = '3x2', tone = 'light', fetchPriority = '', assetPrefix = '' }) {
   const aspectClass = `media-box media-box--${aspect}`;
-  const safeSrc = safeUrl(src);
+  const safeSrc = previewAssetUrl(src, assetPrefix);
   if (safeSrc) {
     const [width, height] = ({ '16x10': [1600, 1000], '3x2': [1200, 800], '3x4': [900, 1200], '1x1': [1000, 1000] })[aspect] || [1200, 800];
     const priorityAttr = fetchPriority ? ` fetchpriority="${fetchPriority}"` : ' loading="lazy"';
@@ -235,8 +240,8 @@ function renderTagList(tags, variant = 'dark') {
   `;
 }
 
-function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
-  const logoPath = safeUrl(site.logoPath) || '/';
+function renderLayout({ site, title, description, activeNavKey, bodyHtml, assetPrefix = '' }) {
+  const logoPath = previewAssetUrl(site.logoPath, assetPrefix) || `${assetPrefix}images/brand-marinade-logo.png`;
   const navLinks = site.nav.map((item) => {
     const isCurrent = item.key === activeNavKey;
     const currentAttr = isCurrent ? ' aria-current="page"' : '';
@@ -261,15 +266,14 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,300,0,0" />
-  <link rel="stylesheet" href="/styles/tokens.css" />
-  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="${assetPrefix}styles/tokens.css" />
+  <link rel="stylesheet" href="${assetPrefix}styles/main.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -323,11 +327,29 @@ function renderLayout({ site, title, description, activeNavKey, bodyHtml }) {
       </div>
       <div class="site-footer__bottom">
         <p class="site-footer__legal">${escapeHtml(site.copyright)}</p>
+        <nav class="legal-nav" aria-label="Legal and privacy">
+          <a href="${assetPrefix}privacy-policy/">Privacy policy</a>
+          <a href="${assetPrefix}terms-and-conditions/">Terms and conditions</a>
+          <a href="${assetPrefix}cookie-policy/">Cookie policy</a>
+          <button type="button" data-cookie-settings>Cookie settings</button>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="/scripts/main.js" defer></script>
+  <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
+    <div class="cookie-banner__copy">
+      <h2 id="cookie-heading">Your privacy choices</h2>
+      <p id="cookie-description">Necessary storage remembers this choice. Optional, first-party analytics counts page visits only if you allow it. <a href="${assetPrefix}cookie-policy/">Cookie details</a></p>
+      <p class="cookie-banner__status" data-cookie-status role="status" aria-live="polite"></p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn btn--secondary" data-cookie-necessary>Necessary only</button>
+      <button type="button" class="btn btn--primary" data-cookie-accept>Allow analytics</button>
+    </div>
+  </aside>
+
+  <script src="${assetPrefix}scripts/main.js" defer></script>
 </body>
 </html>
 `;
@@ -341,8 +363,8 @@ function buildHomePage(site, tagsList, projects) {
   const featured = projects.filter((p) => p.featuredOnHome).slice(0, 4);
   const selectedProjects = featured.length === 4 ? featured : projects.slice(0, 4);
 
-  const heroPhoto = safeUrl(site.images.hero);
-  const heroMonogram = safeUrl(site.heroMonogram);
+  const heroPhoto = previewAssetUrl(site.images.hero, './');
+  const heroMonogram = previewAssetUrl(site.heroMonogram, './');
   const hasHeroPhoto = Boolean(heroPhoto);
   const heroSectionHtml = hasHeroPhoto
     ? `
@@ -385,7 +407,8 @@ function buildHomePage(site, tagsList, projects) {
         src: project.featuredImage,
         alt: project.featuredImageAlt,
         aspect: '16x10',
-        tone: 'dark'
+        tone: 'dark',
+        assetPrefix: './'
       })}
       <div class="featured-card__body">
         <h3 class="featured-card__title">${escapeHtml(project.name)}</h3>
@@ -440,8 +463,8 @@ function buildHomePage(site, tagsList, projects) {
     <section class="section scheme-white" id="work" aria-labelledby="work-heading">
       <div class="container">
         <div class="section-header">
-          <h2 id="work-heading">Work we would lead with.</h2>
-          <p class="lead">Four identities, four different problems. The rest of the archive is one click away.</p>
+          <h2 id="work-heading">Selected concept directions.</h2>
+          <p class="lead">Illustrative studies showing how the studio might approach different identity challenges.</p>
         </div>
         <div class="stagger-list">
           ${featuredCardsHtml}
@@ -474,15 +497,16 @@ function buildHomePage(site, tagsList, projects) {
       <div class="container">
         <div class="split-grid">
           <div>
-            <h2 id="studio-heading">A small studio, on purpose.</h2>
-            <p class="lead">Every project runs with the same two people from the first workshop to the final file, which is why we take on three or four identities at a time rather than ten.</p>
+            <h2 id="studio-heading">A focused independent studio.</h2>
+            <p class="lead">Work directly with the people shaping the strategy and identity, from the first conversation through to the final files.</p>
           </div>
           <div>
             ${renderMedia({
               src: site.images.studioTeam,
               alt: site.images.studioTeamAlt,
               aspect: '3x4',
-              tone: 'light'
+              tone: 'light',
+              assetPrefix: './'
             })}
           </div>
         </div>
@@ -510,7 +534,7 @@ function buildHomePage(site, tagsList, projects) {
         <div class="contact-grid">
           <div>
             <h2 id="contact-heading">Start with the problem.</h2>
-            <p class="lead">A short note on the company and what is no longer working is enough to begin. We reply within two working days.</p>
+            <p class="lead">A short note about your company and what you need is a good place to begin.</p>
 
             <div class="contact-meta">
               <div class="contact-meta__item">
@@ -529,7 +553,7 @@ function buildHomePage(site, tagsList, projects) {
               </div>
             </div>
 
-            <form class="enquiry-form" data-enquiry-form data-endpoint="" data-contact-email="${escapeHtml(site.email)}" novalidate>
+            <form class="enquiry-form" data-enquiry-form data-endpoint="/api/enquiries" data-contact-email="${escapeHtml(site.email)}" novalidate>
               <div class="field">
                 <label for="contact-name">Name <span class="required-note">Required</span></label>
                 <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="contact-name-error" aria-required="true" required />
@@ -545,8 +569,16 @@ function buildHomePage(site, tagsList, projects) {
                 <textarea id="contact-message" name="message" placeholder="Tell us about your company and what has changed." aria-describedby="contact-message-error" aria-required="true" required></textarea>
                 <span class="field__error" id="contact-message-error" data-error-for="contact-message" aria-live="polite"></span>
               </div>
+              <div class="consent-field">
+                <input id="contact-consent" name="consent" type="checkbox" value="yes" required aria-describedby="contact-consent-help contact-consent-error" />
+                <div>
+                  <label for="contact-consent">Use my details to reply to this enquiry</label>
+                  <p id="contact-consent-help">Your details are used only to respond, not for a mailing list. See the <a href="/privacy-policy/">privacy notice</a>.</p>
+                  <span class="field__error" id="contact-consent-error" data-error-for="contact-consent" aria-live="polite"></span>
+                </div>
+              </div>
               <div>
-                <button type="submit" class="btn btn--primary">Send enquiry</button>
+                <button type="submit" class="btn btn--primary" aria-label="Send your enquiry to The Brand Marinade">Send enquiry</button>
               </div>
               <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
             </form>
@@ -557,7 +589,8 @@ function buildHomePage(site, tagsList, projects) {
               src: site.images.studioRoom,
               alt: site.images.studioRoomAlt,
               aspect: '3x4',
-              tone: 'dark'
+              tone: 'dark',
+              assetPrefix: './'
             })}
           </div>
         </div>
@@ -567,21 +600,38 @@ function buildHomePage(site, tagsList, projects) {
 
   return renderLayout({
     site,
-    title: `${site.studioName} | Brand Strategy and Identity`,
-    description: 'A two-person brand identity studio for companies that have outgrown their look. Strategy, naming, visual identity, guidelines and rollout.',
+    title: `${site.studioName} | Brand Identity Studio`,
+    description: 'An independent brand identity studio shaping clear strategy, naming, visual identity and practical brand systems.',
     activeNavKey: 'home',
+    assetPrefix: './',
     bodyHtml
   });
 }
 
-function renderArchiveCards(projects) {
+function buildLegalPage(site, title, description, content, assetPrefix = '../') {
+  const bodyHtml = `
+    <section class="page-header scheme-burgundy" aria-labelledby="legal-heading">
+      <div class="container page-heading">
+        <h1 id="legal-heading">${escapeHtml(title)}</h1>
+        <p class="lead">${escapeHtml(description)}</p>
+      </div>
+    </section>
+    <section class="section scheme-white">
+      <div class="container"><article class="prose legal-copy">${markdownToHtml(content)}</article></div>
+    </section>
+  `;
+  return renderLayout({ site, title: `${title} | ${site.studioName}`, description, activeNavKey: '', bodyHtml, assetPrefix });
+}
+
+function renderArchiveCards(projects, assetPrefix = '') {
   return projects.map((project) => `
     <a class="archive-card" data-service-ids="${escapeHtml(project.serviceTags.map((tag) => tag.id).join(' '))}" href="/project/${escapeHtml(project.slug)}/">
       ${renderMedia({
         src: project.featuredImage,
         alt: project.featuredImageAlt,
         aspect: '3x2',
-        tone: 'light'
+        tone: 'light',
+        assetPrefix
       })}
       <div class="archive-card__body">
         <h2 class="archive-card__title">${escapeHtml(project.name)}</h2>
@@ -616,42 +666,35 @@ function renderProjectFilters(tagsList, projects, archiveId) {
 
 function buildProjectsPage(site, projects, tagsList) {
   const tenProjects = projects.slice(0, 10);
-
-  const deckHref = safeUrl(site.deckFile);
-  const deckAction = deckHref
-    ? `<a class="btn btn--primary" href="${escapeHtml(deckHref)}" download>Download the deck (PPT)</a>`
-    : `<button type="button" class="btn btn--primary" data-deck-pending-btn>Download the deck (PPT)</button>
-       <p class="deck-note" data-deck-pending-note role="status" aria-live="polite">The studio deck PPT file has not been uploaded yet. Email <a href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a> to request a copy.</p>`;
-
   const bodyHtml = `
     <!-- 1. Page Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="projects-heading">
       <div class="container page-heading">
-        <h1 id="projects-heading">All of the work.</h1>
-        <p class="lead">Ten projects, grouped by the service each one came under. The landing page shows four. The complete archive is one click further.</p>
+        <h1 id="projects-heading">Illustrative concepts.</h1>
+        <p class="lead">These studies are not commissioned client work. Filter by service to explore the kinds of identity challenges the studio works on.</p>
       </div>
     </section>
 
-    <!-- 2. Ten Projects + 3. End of List (Pure White) -->
+    <!-- 2. Concepts + 3. Further reading (Pure White) -->
     <section class="section scheme-white" aria-label="Featured project archive">
       <div class="container">
         ${renderProjectFilters(tagsList, tenProjects, 'featured-archive')}
         <div class="archive-grid" id="featured-archive">
-          ${renderArchiveCards(tenProjects)}
+          ${renderArchiveCards(tenProjects, '../')}
         </div>
 
         <div class="keep-going">
-          <h2>Ten is not all of it.</h2>
-          <p class="lead">The complete archive holds every project we have kept. Or take the deck and read the studio at your own pace.</p>
+          <h2>Explore the complete concept archive.</h2>
+          <p class="lead">Browse the studies, or get in touch to discuss an identity project of your own.</p>
           <div class="btn-group">
             <a class="btn btn--primary" href="/projects/all-projects/">See all projects</a>
-            <a class="btn btn--secondary" href="#studio-deck">Download the deck (PPT)</a>
+            <a class="btn btn--secondary" href="mailto:${escapeHtml(site.email)}">Discuss a project</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. Studio Deck (Highlighted Rich Burgundy Box) -->
+    <!-- 4. Project enquiry (Rich Burgundy) -->
     <section class="deck-band scheme-white" aria-labelledby="deck-heading">
       <div class="container">
         <div class="deck-box scheme-burgundy" id="studio-deck">
@@ -660,13 +703,14 @@ function buildProjectsPage(site, projects, tagsList) {
               src: site.images.studioDeck,
               alt: site.images.studioDeckAlt,
               aspect: '1x1',
-              tone: 'burgundy'
+              tone: 'burgundy',
+              assetPrefix: '../'
             })}
           </div>
           <div>
-            <h2 id="deck-heading">The whole studio, in twelve slides.</h2>
-            <p class="lead">Who we are, how we work and the work itself. Read it here, or take the PPT with you to share with your team or your client.</p>
-            ${deckAction}
+            <h2 id="deck-heading">Have an identity project in mind?</h2>
+            <p class="lead">Tell us what your business is working through and we can start with a conversation.</p>
+            <a class="btn btn--primary" href="mailto:${escapeHtml(site.email)}">Email the studio</a>
           </div>
         </div>
       </div>
@@ -676,8 +720,9 @@ function buildProjectsPage(site, projects, tagsList) {
   return renderLayout({
     site,
     title: `Projects | ${site.studioName}`,
-    description: 'Ten recent brand strategy, naming, visual identity and rollout projects from The Brand Marinade.',
+    description: 'Illustrative brand identity concepts from The Brand Marinade.',
     activeNavKey: 'projects',
+    assetPrefix: '../',
     bodyHtml
   });
 }
@@ -687,17 +732,18 @@ function buildAllProjectsPage(site, projects, tagsList) {
     <!-- 1. Page Header (Rich Burgundy) -->
     <section class="page-header scheme-burgundy" aria-labelledby="all-projects-heading">
       <div class="container page-heading">
-        <h1 id="all-projects-heading">Everything we have made.</h1>
-        <p class="lead">The complete archive in the order it was made. Open any project to read the brief behind it.</p>
+        <h1 id="all-projects-heading">Complete concept archive.</h1>
+        <p class="lead">Illustrative design studies, not commissioned projects or client endorsements. Open a concept to see the direction explored.</p>
       </div>
     </section>
 
     <!-- 2. Every Project (Pure White) -->
     <section class="section scheme-white" aria-label="Complete project archive">
       <div class="container">
+        <p class="concept-disclosure">Every project shown here is an illustrative concept, not commissioned client work or a reported business result.</p>
         ${renderProjectFilters(tagsList, projects, 'complete-archive')}
         <div class="archive-grid" id="complete-archive">
-          ${renderArchiveCards(projects)}
+        ${renderArchiveCards(projects, '../../')}
         </div>
       </div>
     </section>
@@ -706,8 +752,9 @@ function buildAllProjectsPage(site, projects, tagsList) {
   return renderLayout({
     site,
     title: `All Projects | ${site.studioName}`,
-    description: 'Complete archive of brand strategy, naming, visual identity and rollout work by The Brand Marinade.',
+    description: 'Complete archive of illustrative identity concepts from The Brand Marinade.',
     activeNavKey: 'projects',
+    assetPrefix: '../../',
     bodyHtml
   });
 }
@@ -752,6 +799,7 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
         </a>
         <h1 id="project-heading">${escapeHtml(project.name)}</h1>
         <p class="lead">${escapeHtml(project.description)}</p>
+        <p class="concept-disclosure concept-disclosure--dark">Illustrative concept direction. This is not a client commission or a measured result.</p>
 
         <div class="project-service-tags">
           ${renderTagList(project.serviceTags, 'burgundy')}
@@ -779,7 +827,8 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
             alt: project.featuredImageAlt,
             aspect: '3x2',
             tone: 'burgundy',
-            fetchPriority: 'high'
+            fetchPriority: 'high',
+            assetPrefix: '../../'
           })}
         </div>
       </div>
@@ -801,6 +850,7 @@ function buildProjectDetailPage(site, project, prevProject, nextProject) {
     title: `${project.name} | ${site.studioName}`,
     description: project.description,
     activeNavKey: 'projects',
+    assetPrefix: '../../',
     bodyHtml
   });
 }
@@ -849,6 +899,16 @@ export function build() {
   // 3. All Projects (/projects/all-projects)
   writePage(path.join('projects', 'all-projects', 'index.html'), buildAllProjectsPage(site, projects, tagsList));
 
+  const legalPages = [
+    ['privacy-policy', 'privacy', 'Privacy policy', 'What the site collects, why it is used, and how to make a request.'],
+    ['terms-and-conditions', 'terms', 'Terms and conditions', 'Terms for using this website and reading its illustrative project concepts.'],
+    ['cookie-policy', 'cookies', 'Cookie policy', 'How essential preference storage and optional analytics work on this site.']
+  ];
+  for (const [slug, contentSlug, title, description] of legalPages) {
+    const content = fs.readFileSync(path.join(CONTENT_DIR, 'legal', `${contentSlug}.md`), 'utf8');
+    writePage(path.join(slug, 'index.html'), buildLegalPage(site, title, description, content));
+  }
+
   // 4. Individual CMS Project Pages (/project/{slug})
   projects.forEach((project, idx) => {
     const prev = idx > 0 ? projects[idx - 1] : null;
@@ -859,7 +919,7 @@ export function build() {
     );
   });
 
-  console.log(`Built ${projects.length + 3} HTML pages into dist/ (${projects.length} CMS projects).`);
+  console.log(`Built ${projects.length + 6} HTML pages into dist/ (${projects.length} illustrative concepts).`);
 }
 
 build();

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Cookie policy | The Brand Marinade</title>
+  <meta name="description" content="How essential preference storage and optional analytics work on this site." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,300,0,0" />
+  <link rel="stylesheet" href="../styles/tokens.css" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="container site-nav__inner">
+      <a class="brand-logo" href="/" aria-label="The Brand Marinade home">
+        <img src="../images/brand-marinade-logo.png" alt="The Brand Marinade" width="972" height="429" />
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="site-nav__links">
+          <li><a class="site-nav__link" data-nav-key="home" href="/">Home</a></li>
+<li><a class="site-nav__link" data-nav-key="projects" href="/projects">Projects</a></li>
+<li><a class="site-nav__link" data-nav-key="services" href="/#services">Services</a></li>
+<li><a class="site-nav__link" data-nav-key="about" href="/#about">About</a></li>
+<li><a class="site-nav__link" data-nav-key="contact" href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button
+        type="button"
+        class="site-nav__toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="mobile-navigation"
+        aria-label="Open navigation menu"
+      >
+        <span class="material-symbols-sharp" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-navigation" class="mobile-nav" data-mobile-nav hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" data-nav-key="home" href="/">Home</a></li>
+<li><a class="mobile-nav__link" data-nav-key="projects" href="/projects">Projects</a></li>
+<li><a class="mobile-nav__link" data-nav-key="services" href="/#services">Services</a></li>
+<li><a class="mobile-nav__link" data-nav-key="about" href="/#about">About</a></li>
+<li><a class="mobile-nav__link" data-nav-key="contact" href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <main id="main-content">
+
+    <section class="page-header scheme-burgundy" aria-labelledby="legal-heading">
+      <div class="container page-heading">
+        <h1 id="legal-heading">Cookie policy</h1>
+        <p class="lead">How essential preference storage and optional analytics work on this site.</p>
+      </div>
+    </section>
+    <section class="section scheme-white">
+      <div class="container"><article class="prose legal-copy"><h2>What this site stores
+The site uses browser local storage, rather than setting a cookie, to remember your privacy choice. This is necessary to keep the banner dismissed and apply your analytics preference. You can clear it in your browser or change it using Cookie settings in the footer.</h2>
+<h2>Optional analytics
+Analytics is off by default. If you choose Allow analytics, the site sends first-party page-category counts to its own backend. It does not load an analytics vendor, advertising pixel, session replay service or cross-site identifier. Choosing Necessary only prevents analytics requests. You can withdraw that choice at any time through Cookie settings.</h2>
+<h2>Fonts and embedded services
+Montserrat and Material Symbols are delivered by Google Fonts, which receives a request from your browser when a page loads. The site currently has no third-party video, map, social-media or other interactive embeds. If embeds are added later, they should remain blocked until you choose to load them and the privacy notice is updated.</h2>
+<h2>Contact
+For questions about storage or analytics, email <a href="mailto:hello@thebrandmarinade.com">hello@thebrandmarinade.com</a>.</h2></article></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__top">
+        <a class="brand-logo" href="/" aria-label="The Brand Marinade home">
+          <img src="../images/brand-marinade-logo.png" alt="The Brand Marinade" width="972" height="429" />
+        </a>
+        <nav aria-label="Footer navigation">
+          <ul class="site-footer__nav">
+            <li><a class="site-footer__link" href="/">Home</a></li>
+<li><a class="site-footer__link" href="/projects">Projects</a></li>
+<li><a class="site-footer__link" href="/#services">Services</a></li>
+<li><a class="site-footer__link" href="/#about">About</a></li>
+<li><a class="site-footer__link" href="/#contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p class="site-footer__legal">The Brand Marinade. All rights reserved.</p>
+        <nav class="legal-nav" aria-label="Legal and privacy">
+          <a href="../privacy-policy/">Privacy policy</a>
+          <a href="../terms-and-conditions/">Terms and conditions</a>
+          <a href="../cookie-policy/">Cookie policy</a>
+          <button type="button" data-cookie-settings>Cookie settings</button>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="cookie-banner" data-cookie-banner role="region" aria-labelledby="cookie-heading" aria-describedby="cookie-description" hidden>
+    <div class="cookie-banner__copy">
+      <h2 id="cookie-heading">Your privacy choices</h2>
+      <p id="cookie-description">Necessary storage remembers this choice. Optional, first-party analytics counts page visits only if you allow it. <a href="../cookie-policy/">Cookie details</a></p>
+      <p class="cookie-banner__status" data-cookie-status role="status" aria-live="polite"></p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn btn--secondary" data-cookie-necessary>Necessary only</button>
+      <button type="button" class="btn btn--primary" data-cookie-accept>Allow analytics</button>
+    </div>
+  </aside>
+
+  <script src="../scripts/main.js" defer></script>
+</body>
+</html>
